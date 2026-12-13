@@ -146,6 +146,13 @@
       return [seg.x + (lx * c - fy * s) * escala, seg.y + (lx * s + fy * c) * escala];
     }
 
+    // Para onde a animação vai: o mouse ou, com ele parado há 5 s, um passeio em 8.
+    function alvoAtual(mundo) {
+      const W = mundo.largura, H = mundo.altura, t = mundo.t, m = mundo.mouse;
+      if (m.parado) return [W / 2 + Math.cos(t * 0.5) * W * 0.32, H * 0.36 + Math.sin(t) * H * 0.13];
+      return [m.x, limitar(m.y, 30, H - 30)];
+    }
+
     function reportar(erro) {
       try { if (window.__animaSazonalErro) window.__animaSazonalErro(erro); } catch (_) {}
     }
@@ -202,9 +209,7 @@
 
       function passoCadeia() {
         const c = mundo.cadeia; if (!c.length) return;
-        const W = mundo.largura, H = mundo.altura, t = mundo.t, m = mundo.mouse;
-        const tx = m.parado ? W / 2 + Math.cos(t * 0.5) * W * 0.32 : m.x;
-        const ty = m.parado ? H * 0.36 + Math.sin(t) * H * 0.13 : limitar(m.y, 30, H - 30);
+        const [tx, ty] = alvoAtual(mundo);
         const L = c[0];
         L.px = L.x; L.py = L.y;
         L.x += (tx - L.x) * 0.07; L.y += (ty - L.y) * 0.07;
@@ -247,7 +252,11 @@
           ctx.clearRect(0, 0, mundo.largura, mundo.altura);
           passoCadeia();
           if (evento.quadro) evento.quadro(mundo);
-          mundo.objetos = mundo.objetos.filter(o => o.passo(mundo));
+          // passo() pode criar objetos novos (explosões, confete): eles entram no fim da lista.
+          const atuais = mundo.objetos;
+          mundo.objetos = [];
+          const vivos = atuais.filter(o => o.passo(mundo));
+          mundo.objetos = vivos.concat(mundo.objetos);
           desenharObjetos(false);
           if (evento.desenharSegmento) {
             for (let i = mundo.cadeia.length - 1; i >= 0; i--) {

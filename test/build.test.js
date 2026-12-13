@@ -11,7 +11,7 @@ build.construir({ silencioso: true });
 const dist = id => fs.readFileSync(path.join(raiz, 'dist', id + '.js'), 'utf8');
 
 // Cresce a cada task de eventos.
-const ESPERADOS = ['natal'];
+const ESPERADOS = ['natal', 'ano-novo', 'carnaval', '1-abril'];
 
 for (const id of ESPERADOS) {
   test(`${id}: compila como script`, () => { new vm.Script(dist(id)); });
@@ -69,4 +69,13 @@ test('galeria: index.html gerado com os blocos e scripts válidos', () => {
   for (const s of scripts) new vm.Script(s);
   // Um </script> prematuro cortaria o script e ele não compilaria; o último script tem que conter o fim da galeria.
   assert.ok(scripts.at(-1).includes("escolher(DADOS.find(e => e.id === location.hash.slice(1)) || destaque)"));
+});
+
+test('cada evento usa a janela padrão do plano', () => {
+  const { JANELAS_PADRAO } = require('./janelas-padrao');
+  const evs = build.lerEventos();
+  for (const [id, q] of JANELAS_PADRAO) {
+    const ev = evs.find(e => e.id === id);
+    if (ESPERADOS.includes(id)) assert.deepEqual(JSON.parse(JSON.stringify(ev && ev.quando)), q, id);
+  }
 });

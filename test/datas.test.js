@@ -55,3 +55,13 @@ test("'sempre' está sempre ativa", () => {
   assert.notEqual(c.janelaAtiva('sempre', D(1999, 7, 7)), null);
   assert.notEqual(c.janelaAtiva('sempre', D(2099, 1, 1)), null);
 });
+
+const { JANELAS_PADRAO } = require('./janelas-padrao');
+for (const [id, q, ini, fim] of JANELAS_PADRAO) {
+  test(`janela padrão de ${id}`, () => {
+    assert.notEqual(c.janelaAtiva(q, ini), null, 'primeiro dia');
+    assert.notEqual(c.janelaAtiva(q, new Date(fim.getFullYear(), fim.getMonth(), fim.getDate(), 23, 59)), null, 'último dia');
+    assert.equal(c.janelaAtiva(q, c.somaDias(fim, 1)), null, 'dia seguinte');
+    assert.equal(c.janelaAtiva(q, c.somaDias(ini, -1)), null, 'dia anterior');
+  });
+}

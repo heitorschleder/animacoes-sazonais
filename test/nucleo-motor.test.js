@@ -80,3 +80,16 @@ test('mouse e objetos: pointermove move o líder e objetos expiram', () => {
   assert.equal(m.objetos.length, 0);
   delete j.g.__m;
 });
+
+test('objetos criados dentro de passo() sobrevivem', () => {
+  const ev = `registrar({ id: 'teste', quando: 'sempre', opcoes: {},
+    iniciar(m) {
+      globalThis.__m = m;
+      m.objetos.push({ passo(mm) { mm.objetos.push({ filho: true, passo: () => true, desenhar() {} }); return false; }, desenhar() {} });
+    } });`;
+  const j = montar({}, ev);
+  j.rodarQuadros(2);
+  const m = j.g.__m;
+  assert.equal(m.objetos.filter(o => o.filho).length, 1);
+  delete j.g.__m;
+});

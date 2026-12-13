@@ -3,6 +3,9 @@
    Testar agora: abra a página com ?anima=<id>  ·  Dispensar: Esc duas vezes */
 (() => {
   const QUANDO = { // edite aqui
+    'ano-novo': { de: '31/12', ate: '02/01' },
+    'carnaval': { regra: 'carnaval', diasAntes: 3, diasDepois: 1 },
+    '1-abril': { de: '01/04', ate: '01/04' },
     'natal': { de: '01/12', ate: '25/12' },
   };
   const OPCOES = {
@@ -150,6 +153,13 @@
       return [seg.x + (lx * c - fy * s) * escala, seg.y + (lx * s + fy * c) * escala];
     }
 
+    // Para onde a animação vai: o mouse ou, com ele parado há 5 s, um passeio em 8.
+    function alvoAtual(mundo) {
+      const W = mundo.largura, H = mundo.altura, t = mundo.t, m = mundo.mouse;
+      if (m.parado) return [W / 2 + Math.cos(t * 0.5) * W * 0.32, H * 0.36 + Math.sin(t) * H * 0.13];
+      return [m.x, limitar(m.y, 30, H - 30)];
+    }
+
     function reportar(erro) {
       try { if (window.__animaSazonalErro) window.__animaSazonalErro(erro); } catch (_) {}
     }
@@ -206,9 +216,7 @@
 
       function passoCadeia() {
         const c = mundo.cadeia; if (!c.length) return;
-        const W = mundo.largura, H = mundo.altura, t = mundo.t, m = mundo.mouse;
-        const tx = m.parado ? W / 2 + Math.cos(t * 0.5) * W * 0.32 : m.x;
-        const ty = m.parado ? H * 0.36 + Math.sin(t) * H * 0.13 : limitar(m.y, 30, H - 30);
+        const [tx, ty] = alvoAtual(mundo);
         const L = c[0];
         L.px = L.x; L.py = L.y;
         L.x += (tx - L.x) * 0.07; L.y += (ty - L.y) * 0.07;
@@ -251,7 +259,11 @@
           ctx.clearRect(0, 0, mundo.largura, mundo.altura);
           passoCadeia();
           if (evento.quadro) evento.quadro(mundo);
-          mundo.objetos = mundo.objetos.filter(o => o.passo(mundo));
+          // passo() pode criar objetos novos (explosões, confete): eles entram no fim da lista.
+          const atuais = mundo.objetos;
+          mundo.objetos = [];
+          const vivos = atuais.filter(o => o.passo(mundo));
+          mundo.objetos = vivos.concat(mundo.objetos);
           desenharObjetos(false);
           if (evento.desenharSegmento) {
             for (let i = mundo.cadeia.length - 1; i >= 0; i--) {
@@ -313,6 +325,213 @@
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar, { once: true });
       else iniciar();
+    }
+
+    /* ---------- Ano Novo: fogos de artifício saindo do cursor ---------- */
+
+    const CORES_FOGOS = ['#e63946', '#f4a261', '#2a9d8f', '#7b2cbf', '#ffb703', '#118ab2'];
+
+    registrar({
+      id: 'ano-novo',
+      nome: 'Ano Novo',
+      cor: '#c9a227',
+      descricao: 'Fogos de artifício saindo do cursor',
+      quando: { de: '31/12', ate: '02/01' },
+      opcoes: {},
+
+      iniciar(mundo) { mundo.proximoFoguete = 0.3; },
+
+      quadro(mundo) {
+        const [x, y] = alvoAtual(mundo);
+        // faíscas douradas no cursor
+        if (Math.random() < 0.6) mundo.objetos.push(fogosFaisca(x + aleatorio(-3, 3), y + aleatorio(-3, 3), aleatorio(-1, 1), aleatorio(-1, 0.5), '#e0a800', 0.03));
+        if (mundo.t >= mundo.proximoFoguete) {
+          mundo.proximoFoguete = mundo.t + aleatorio(0.5, 0.9);
+          mundo.objetos.push(fogosFoguete(x, y, mundo));
+        }
+      },
+    });
+
+    function fogosFaisca(x, y, vx, vy, cor, perda) {
+      return {
+        x, y, vx, vy, vida: 1, frente: true,
+        passo() { this.vy += 0.06; this.vx *= 0.97; this.x += this.vx; this.y += this.vy; this.vida -= perda; return this.vida > 0; },
+        desenhar(ctx) {
+          ctx.globalAlpha = Math.max(this.vida, 0);
+          ctx.fillStyle = cor;
+          ctx.beginPath(); ctx.arc(this.x, this.y, 2, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+        },
+      };
+    }
+
+    function fogosFoguete(x, y, mundo) {
+      const cor = CORES_FOGOS[Math.floor(Math.random() * CORES_FOGOS.length)];
+      return {
+        x, y, vx: aleatorio(-1.2, 1.2), vy: aleatorio(-7, -5.5), tempo: 0,
+        passo(m) {
+          this.vy += 0.12; this.x += this.vx; this.y += this.vy; this.tempo++;
+          m.objetos.push(fogosFaisca(this.x, this.y, aleatorio(-0.4, 0.4), aleatorio(0, 0.6), '#c98a00', 0.06));
+          if (this.vy > -1 || this.y < 20) {
+            const n = 36, forca = aleatorio(2.5, 4) * Math.max(m.escala, 0.7);
+            for (let i = 0; i < n; i++) {
+              const a = (i / n) * Math.PI * 2;
+              m.objetos.push(fogosFaisca(this.x, this.y, Math.cos(a) * forca * aleatorio(0.7, 1), Math.sin(a) * forca * aleatorio(0.7, 1), cor, 0.018));
+            }
+            return false;
+          }
+          return true;
+        },
+        desenhar(ctx) {
+          ctx.fillStyle = cor;
+          ctx.beginPath(); ctx.arc(this.x, this.y, 3, 0, Math.PI * 2); ctx.fill();
+        },
+      };
+    }
+
+    /* ---------- Carnaval: máscara com serpentina e confete ---------- */
+
+    const CORES_CARNAVAL = ['#e0399b', '#ffb703', '#2a9d8f', '#7b2cbf', '#118ab2', '#f94144'];
+
+    registrar({
+      id: 'carnaval',
+      nome: 'Carnaval',
+      cor: '#e0399b',
+      descricao: 'Máscara de Carnaval com serpentina e confete',
+      quando: { regra: 'carnaval', diasAntes: 3, diasDepois: 1 },
+      opcoes: {},
+      corrente: [0, 30, 22, 22, 22, 22, 22, 22, 22],
+
+      iniciar(mundo) {
+        // Serpentina: fita ondulada passando por todos os segmentos atrás da máscara.
+        mundo.objetos.push({
+          passo: () => true,
+          desenhar(ctx, m) {
+            const c = m.cadeia;
+            ctx.lineCap = 'round';
+            for (let i = 1; i < c.length; i++) {
+              const a = c[i - 1], b = c[i];
+              const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+              const nx = -(b.y - a.y), ny = b.x - a.x, d = Math.hypot(nx, ny) || 1;
+              const onda = Math.sin(m.t * 8 + i * 1.3) * 10 * m.escala;
+              ctx.strokeStyle = CORES_CARNAVAL[i % CORES_CARNAVAL.length];
+              ctx.lineWidth = 5 * m.escala;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.quadraticCurveTo(mx + nx / d * onda, my + ny / d * onda, b.x, b.y);
+              ctx.stroke();
+            }
+          },
+        });
+      },
+
+      quadro(mundo) {
+        const c = mundo.cadeia, cauda = c[c.length - 1];
+        if (Math.random() < 0.7) mundo.objetos.push(carnavalConfete(cauda.x + aleatorio(-6, 6), cauda.y + aleatorio(-6, 6)));
+      },
+
+      desenharSegmento(ctx, i, mundo) {
+        if (i === 0) carnavalMascara(ctx, mundo.t);
+      },
+    });
+
+    function carnavalConfete(x, y) {
+      return {
+        x, y, vx: aleatorio(-1.5, 1.5), vy: aleatorio(-1.5, 0.5), r: aleatorio(0, 6), vr: aleatorio(-0.2, 0.2), vida: 1,
+        cor: CORES_CARNAVAL[Math.floor(Math.random() * CORES_CARNAVAL.length)],
+        passo() { this.vy += 0.08; this.vx *= 0.98; this.x += this.vx; this.y += this.vy; this.r += this.vr; this.vida -= 0.012; return this.vida > 0; },
+        desenhar(ctx) {
+          ctx.save();
+          ctx.translate(this.x, this.y); ctx.rotate(this.r);
+          ctx.globalAlpha = Math.max(this.vida, 0); ctx.fillStyle = this.cor;
+          ctx.fillRect(-3.5, -1.8, 7, 3.6);
+          ctx.restore();
+        },
+      };
+    }
+
+    function carnavalMascara(ctx, t) {
+      // penas
+      const penas = [['#2a9d8f', -0.5], ['#ffb703', -0.15], ['#e0399b', 0.2]];
+      for (const [cor, ang] of penas) {
+        ctx.save();
+        ctx.translate(-4, -10);
+        ctx.rotate(ang - 0.6 + Math.sin(t * 4 + ang * 5) * 0.08);
+        elipse(ctx, 0, -18, 5, 18, 0, cor);
+        ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -34); ctx.stroke();
+        ctx.restore();
+      }
+      // corpo da máscara
+      ctx.fillStyle = '#7b2cbf';
+      ctx.beginPath();
+      ctx.moveTo(-26, -6);
+      ctx.quadraticCurveTo(-24, -16, -10, -12);
+      ctx.quadraticCurveTo(0, -9, 10, -12);
+      ctx.quadraticCurveTo(24, -16, 26, -6);
+      ctx.quadraticCurveTo(26, 8, 12, 8);
+      ctx.quadraticCurveTo(4, 8, 0, 2);
+      ctx.quadraticCurveTo(-4, 8, -12, 8);
+      ctx.quadraticCurveTo(-26, 8, -26, -6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 2; ctx.stroke();
+      // olhos
+      elipse(ctx, -11, -2, 6.5, 4, 0.15, '#1b1030');
+      elipse(ctx, 11, -2, 6.5, 4, -0.15, '#1b1030');
+      // brilhos
+      ctx.fillStyle = '#ffb703';
+      for (const [x, y] of [[-20, 2], [20, 2], [0, -6]]) { ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill(); }
+    }
+
+    /* ---------- 1º de abril: um cursor falso que foge do mouse ---------- */
+
+    registrar({
+      id: '1-abril',
+      nome: '1º de abril',
+      cor: '#7a52d1',
+      descricao: 'Um cursor falso que acompanha o seu e foge quando você chega perto',
+      quando: { de: '01/04', ate: '01/04' },
+      opcoes: {},
+
+      iniciar(mundo) {
+        mundo.falso = { x: mundo.largura / 2, y: mundo.altura / 2, vx: 0, vy: 0, risada: 0 };
+        mundo.objetos.push({ frente: true, passo: () => true, desenhar: (ctx, m) => abrilDesenhar(ctx, m) });
+      },
+
+      quadro(mundo) {
+        const f = mundo.falso, [mx, my] = alvoAtual(mundo);
+        const ang = mundo.t * 0.7;
+        const casaX = mx + Math.cos(ang) * 70, casaY = my + Math.sin(ang) * 45;
+        f.vx += (casaX - f.x) * 0.02; f.vy += (casaY - f.y) * 0.02;
+        const dx = f.x - mx, dy = f.y - my, d = Math.hypot(dx, dy) || 1;
+        if (d < 45 && !mundo.mouse.parado) {
+          f.vx += dx / d * 9; f.vy += dy / d * 9;
+          if (f.risada <= 0) f.risada = 1;
+        }
+        f.vx *= 0.8; f.vy *= 0.8;
+        f.x = limitar(f.x + f.vx, 5, mundo.largura - 20);
+        f.y = limitar(f.y + f.vy, 5, mundo.altura - 25);
+        if (f.risada > 0) f.risada -= 0.012;
+      },
+    });
+
+    function abrilDesenhar(ctx, mundo) {
+      const f = mundo.falso;
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(0, 17); ctx.lineTo(4, 13); ctx.lineTo(7, 20);
+      ctx.lineTo(9.5, 19); ctx.lineTo(6.5, 12); ctx.lineTo(12, 12); ctx.closePath();
+      ctx.fillStyle = '#111'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.stroke();
+      if (f.risada > 0) {
+        ctx.globalAlpha = Math.min(1, f.risada * 2);
+        ctx.font = '600 15px system-ui, sans-serif';
+        ctx.fillStyle = '#7a52d1';
+        ctx.fillText('hehe', 14, -4 - (1 - f.risada) * 14);
+      }
+      ctx.restore();
     }
 
     /* ---------- Natal: trenó com renas e rastro de estrelas ---------- */
