@@ -89,6 +89,26 @@ function conferirNomes(eventos) {
   }
 }
 
+const kb = texto => +(Buffer.byteLength(texto) / 1024).toFixed(1);
+const json = v => JSON.stringify(v).replace(/</g, '\\u003c');
+
+function montarGaleria(eventos, blocos, todas) {
+  const dados = eventos.map(e => ({
+    id: e.id, nome: e.nome, descricao: e.descricao, cor: e.cor, quando: e.quando, opcoes: e.opcoes || {},
+    kb: kb(blocos[e.id]), js: blocos[e.id],
+  }));
+  const runtime = `const { janelas, janelaAtiva, animar, EVENTOS } = (() => {
+${NUCLEO()}
+
+${eventos.map(e => e.codigo).join('\n\n')}
+
+return { janelas, janelaAtiva, animar, EVENTOS };
+})();`.replace(/<\/script/gi, '<\\/script');
+  return ler('galeria/modelo.html')
+    .replace('/*DADOS*/', () => `const DADOS = ${json(dados)};\nconst TODAS = ${json({ kb: kb(todas), js: todas })};`)
+    .replace('/*RUNTIME*/', () => runtime) + '\n';
+}
+
 function construir({ silencioso = false } = {}) {
   const eventos = lerEventos();
   conferirNomes(eventos);
@@ -100,8 +120,11 @@ function construir({ silencioso = false } = {}) {
     fs.writeFileSync(path.join(pasta, nome), texto);
     if (!silencioso) console.log(`dist/${nome.padEnd(18)} ${(Buffer.byteLength(texto) / 1024).toFixed(1)} KB`);
   }
+  const blocos = Object.fromEntries(eventos.map(e => [e.id, montarBloco(e)]));
+  fs.writeFileSync(path.join(RAIZ, 'index.html'), montarGaleria(eventos, blocos, montarTodas(eventos)));
+  if (!silencioso) console.log('index.html (galeria)');
   return { eventos, saidas };
 }
 
-module.exports = { ORDEM, lerEventos, literal, montarBloco, montarTodas, construir };
+module.exports = { ORDEM, lerEventos, literal, montarBloco, montarTodas, montarGaleria, construir };
 if (require.main === module) construir();

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animações sazonais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8f0fa);--mute:light-dark(#5b6b80,#9fb0c6);--line:light-dark(#e3e9f1,#1f3049);--card:light-dark(#f6f9fc,#112036);--sky:#4fb3e8;--acc:#ff7a1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+button{font:600 15px Inter,sans-serif;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px}
+button:focus-visible,.ev:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--sky);color:#10223a}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:end;justify-content:space-between;padding-block:28px}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top p{margin:8px 0 0;max-width:60ch}
+.now{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{background:#10223a;color:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}
+.pill i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:8px}
+.all{background:#fff;color:#10223a}
+.all small{font-weight:500;color:#5b6b80}
+main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;padding-block:28px}
+@media(max-width:1000px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+.yr{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.yr h2{font-size:28px;min-width:3.2em;text-align:center}
+.yr button{background:var(--card);color:var(--ink);border:1px solid var(--line);width:44px;padding:0}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px}
+.m{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.m h3{font-size:17px;margin-bottom:8px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:12px;text-align:center}
+.g span{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;color:var(--mute)}
+.g .w{font-weight:600;font-size:11px;aspect-ratio:auto;padding-bottom:2px}
+.g .on{color:#fff;font-weight:600}
+.g .td{outline:2px solid var(--ink);outline-offset:-1px;color:var(--ink);font-weight:700}
+.evs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ev{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:36px;padding:0 12px;font-size:14px;font-weight:500}
+.ev i{width:10px;height:10px;border-radius:50%;flex:none}
+.ev.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+aside{position:sticky;top:16px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+@media(max-width:1000px){aside{position:static}}
+.ph{padding:18px 18px 12px}
+.ph h2{font-size:32px}
+.st{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;color:#fff}
+.ph p{margin:10px 0 0;color:var(--mute)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 0;font-size:14px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.pv{position:relative;height:220px;background:#fff;border-block:1px solid var(--line);overflow:hidden;cursor:crosshair}
+.pv small{position:absolute;left:12px;bottom:8px;font-size:13px;color:#5b6b80;pointer-events:none}
+.pv .off{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#5b6b80;font-size:14px}
+.code{padding:14px 18px 18px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.cp{background:var(--acc);color:#fff}
+.cp2{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+pre{margin:0;background:#0b1726;color:#cfe3f7;border-radius:10px;padding:12px;font-size:12.5px;line-height:1.5;overflow:auto;max-height:260px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+footer{border-top:1px solid var(--line)}
+footer .wrap{padding-block:18px;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.top .wrap{padding-block:20px}.now{width:100%}.all{width:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><h1>Animações sazonais</h1><p>Escolha a data, copie o bloco e cole no sistema. Cada bloco aparece sozinho na data e some depois, todo ano.</p></div>
+  <div class="now"><span class="pill" id="agora"></span>
+    <button class="all" id="todasScript" type="button">Copiar todas.js com &lt;script&gt; <small id="todasKb"></small></button>
+    <button class="all" id="todasJs" type="button">Só o JS</button></div>
+</div></header>
+
+<main class="wrap">
+  <section>
+    <div class="yr"><button id="prev" type="button" aria-label="Ano anterior">‹</button><h2 id="ano"></h2><button id="next" type="button" aria-label="Próximo ano">›</button></div>
+    <div class="months" id="meses"></div>
+  </section>
+  <aside id="painel">
+    <div class="ph"><h2 id="pNome"></h2><span class="st" id="pStatus"></span><p id="pDesc"></p>
+      <dl><dt>Aparece</dt><dd id="pJanela"></dd><dt>Tamanho</dt><dd id="pKb"></dd><dt>Testar</dt><dd id="pTeste"></dd></dl></div>
+    <div class="pv" id="previa"><small>Mexa o mouse aqui</small></div>
+    <div class="code">
+      <div class="btns"><button class="cp" id="copiarScript" type="button">Copiar com &lt;script&gt;</button><button class="cp2" id="copiarJs" type="button">Copiar só o JS</button></div>
+      <pre id="pCodigo"></pre>
+      <p class="note">Se o sistema bloqueia scripts no HTML (CSP), cole a versão só JS num arquivo .js que ele já carrega. Para mudar as datas, edite o QUANDO no topo do bloco. Esc duas vezes dispensa até o ano que vem.</p>
+    </div>
+  </aside>
+</main>
+<footer><div class="wrap">Sem dependências, sem chamadas de rede, nunca bloqueia cliques. Some no celular e para quem pede menos movimento.</div></footer>
+
+<script>
+(() => {
+const DADOS = [{"id":"natal","nome":"Natal","descricao":"Trenó com renas e rastro de estrelas","cor":"#d62839","quando":{"de":"01/12","ate":"25/12"},"opcoes":{"presentes":false},"kb":21.6,"js":"/* Natal · Trenó com renas e rastro de estrelas\n   Aparece sozinho na janela QUANDO, todo ano.\n   Testar agora: abra a página com ?anima=natal  ·  Dispensar: Esc duas vezes */\n(() => {\n  const QUANDO = { de: '01/12', ate: '25/12' }; // edite aqui\n  const OPCOES = { presentes: false };\n  try {\n    /* ---------- datas: quando cada animação aparece ---------- */\n\n    function somaDias(data, n) {\n      return new Date(data.getFullYear(), data.getMonth(), data.getDate() + n);\n    }\n\n    // Domingo de Páscoa (algoritmo gregoriano anônimo, Meeus/Jones/Butcher).\n    function pascoa(ano) {\n      const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100;\n      const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);\n      const g = Math.floor((b - f + 1) / 3);\n      const h = (19 * a + b - d - g + 15) % 30;\n      const i = Math.floor(c / 4), k = c % 4;\n      const l = (32 + 2 * e + 2 * i - h - k) % 7;\n      const m = Math.floor((a + 11 * h + 22 * l) / 451);\n      const x = h + l - 7 * m + 114;\n      return new Date(ano, Math.floor(x / 31) - 1, (x % 31) + 1);\n    }\n\n    // n-ésimo dia da semana do mês (mes0: 0-11, diaSemana: 0 = domingo).\n    function nesimoDiaSemana(ano, mes0, diaSemana, n) {\n      const primeiro = new Date(ano, mes0, 1).getDay();\n      return new Date(ano, mes0, 1 + ((diaSemana - primeiro + 7) % 7) + 7 * (n - 1));\n    }\n\n    function dataBase(regra, ano) {\n      switch (regra) {\n        case 'pascoa': return pascoa(ano);\n        case 'carnaval': return somaDias(pascoa(ano), -47);\n        case 'maes': return nesimoDiaSemana(ano, 4, 0, 2);\n        case 'pais': return nesimoDiaSemana(ano, 7, 0, 2);\n        case 'black-friday': return somaDias(nesimoDiaSemana(ano, 10, 4, 4), 1);\n        case 'programador': return somaDias(new Date(ano, 0, 1), 255);\n      }\n      return null;\n    }\n\n    function lerDiaMes(texto, ano) {\n      const [d, m] = String(texto).split('/').map(Number);\n      return new Date(ano, m - 1, d);\n    }\n\n    // Janelas [início, fim] que começam em `ano`; fim = meia-noite do último dia (o dia todo conta).\n    function janelas(quando, ano) {\n      if (!quando || quando === 'sempre') return [];\n      if (quando.regra) {\n        const base = dataBase(quando.regra, ano);\n        if (!base) return [];\n        return [[somaDias(base, -(quando.diasAntes || 0)), somaDias(base, quando.diasDepois || 0)]];\n      }\n      const inicio = lerDiaMes(quando.de, ano);\n      let fim = lerDiaMes(quando.ate, ano);\n      if (fim \u003c inicio) fim = lerDiaMes(quando.ate, ano + 1);\n      return [[inicio, fim]];\n    }\n\n    function janelaAtiva(quando, data) {\n      if (quando === 'sempre') return [new Date(0), new Date(8.64e15)];\n      const hoje = new Date(data.getFullYear(), data.getMonth(), data.getDate());\n      const ano = hoje.getFullYear();\n      for (const j of [...janelas(quando, ano - 1), ...janelas(quando, ano)])\n        if (hoje >= j[0] && hoje \u003c= j[1]) return j;\n      return null;\n    }\n\n    /* ---------- núcleo: escolha do evento, dispensa e ambiente ---------- */\n\n    const EVENTOS = {};\n    function registrar(evento) { EVENTOS[evento.id] = evento; }\n\n    function ambientePermite(win) {\n      try {\n        if (win.top !== win) return false;\n        if (typeof win.matchMedia !== 'function') return false;\n        if (!win.matchMedia('(pointer: fine)').matches) return false;\n        if (win.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;\n        return true;\n      } catch (_) { return false; }\n    }\n\n    function chaveDispensa(id) { return 'animaSazonal:' + id; }\n    function valorDispensa(janela) {\n      return janela[1].getTime() >= 8.64e15 ? 'sempre' : janela[1].toDateString();\n    }\n\n    function estaDispensado(id, janela, armazenamento, sessao) {\n      const v = valorDispensa(janela);\n      if (sessao.has(id + '|' + v)) return true;\n      try { return armazenamento.getItem(chaveDispensa(id)) === v; } catch (_) { return false; }\n    }\n\n    function dispensar(id, janela, armazenamento, sessao) {\n      const v = valorDispensa(janela);\n      sessao.add(id + '|' + v);\n      try { armazenamento.setItem(chaveDispensa(id), v); } catch (_) {}\n    }\n\n    function escolherItem(itens, data, busca, dispensado) {\n      const m = /[?&]anima=([^&#]*)/.exec(busca || '');\n      if (m) {\n        const id = decodeURIComponent(m[1]);\n        if (id === 'nenhuma') return null;\n        const forcado = itens.find(i => i.id === id);\n        if (forcado) return { item: forcado, janela: janelaAtiva('sempre', data) };\n      }\n      for (const item of itens) {\n        const janela = janelaAtiva(item.quando, data);\n        if (janela && !dispensado(item.id, janela)) return { item, janela };\n      }\n      return null;\n    }\n\n    function criarDetectorEsc() {\n      let ultimo = -Infinity;\n      return function (ev) {\n        if (ev.key !== 'Escape') return false;\n        const alvo = ev.target || {};\n        if (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName || '')) return false;\n        const duplo = ev.timeStamp - ultimo \u003c 600;\n        ultimo = duplo ? -Infinity : ev.timeStamp;\n        return duplo;\n      };\n    }\n\n    /* ---------- núcleo: motor de animação ---------- */\n\n    function aleatorio(a, b) { return a + Math.random() * (b - a); }\n    function limitar(v, a, b) { return Math.max(a, Math.min(b, v)); }\n\n    function elipse(ctx, x, y, rx, ry, rot, cor) {\n      ctx.beginPath();\n      ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2);\n      if (cor) { ctx.fillStyle = cor; ctx.fill(); }\n    }\n\n    // Converte um ponto local de um segmento (virado para +x) em coordenadas da tela.\n    function paraMundo(seg, lx, ly, escala) {\n      const c = Math.cos(seg.a), s = Math.sin(seg.a), fy = c \u003c 0 ? -ly : ly;\n      return [seg.x + (lx * c - fy * s) * escala, seg.y + (lx * s + fy * c) * escala];\n    }\n\n    function reportar(erro) {\n      try { if (window.__animaSazonalErro) window.__animaSazonalErro(erro); } catch (_) {}\n    }\n\n    function animar(evento, opcoes, alvo) {\n      const cv = document.createElement('canvas');\n      const ctx = cv.getContext('2d');\n      cv.setAttribute('aria-hidden', 'true');\n      cv.style.cssText = alvo\n        ? 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block'\n        : 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483646;display:block';\n      (alvo || document.documentElement).appendChild(cv);\n\n      const gaps = evento.corrente || [];\n      const mundo = {\n        ctx, largura: 0, altura: 0, escala: 1, t: 0, opcoes: opcoes || {},\n        mouse: { x: 0, y: 0, vx: 0, vy: 0, parado: true }, cadeia: [], objetos: [],\n      };\n      let vivo = true, raf = 0, ultimoTs = null, ultimoMov = -1e9;\n\n      function medir() {\n        const r = alvo ? alvo.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };\n        const dpr = Math.min(window.devicePixelRatio || 1, 2);\n        mundo.largura = r.width; mundo.altura = r.height;\n        cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);\n        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n        mundo.escala = alvo ? limitar(r.width / 700, 0.5, 0.8) : limitar(Math.min(r.width / 1300, r.height / 800), 0.55, 1.1);\n      }\n      medir();\n      mundo.cadeia = gaps.map((_, i) => ({ x: mundo.largura / 2 - i * 40, y: mundo.altura * 0.35, a: 0, f: 1, px: 0, py: 0 }));\n\n      function posicao(e) {\n        let x = e.clientX, y = e.clientY;\n        if (alvo) {\n          const r = alvo.getBoundingClientRect();\n          x -= r.left; y -= r.top;\n          if (x \u003c 0 || y \u003c 0 || x > r.width || y > r.height) return null;\n        }\n        return [x, y];\n      }\n      function aoMover(e) {\n        const p = posicao(e); if (!p) return;\n        const m = mundo.mouse;\n        m.vx = p[0] - m.x; m.vy = p[1] - m.y; m.x = p[0]; m.y = p[1];\n        ultimoMov = mundo.t;\n      }\n      function aoClicar(e) {\n        const p = posicao(e); if (!p) return;\n        try { evento.aoClicar(p[0], p[1], mundo); } catch (erro) { parar(); reportar(erro); }\n      }\n      window.addEventListener('pointermove', aoMover, { passive: true });\n      if (evento.aoClicar) window.addEventListener('pointerdown', aoClicar, { passive: true });\n      window.addEventListener('resize', medir);\n\n      function passoCadeia() {\n        const c = mundo.cadeia; if (!c.length) return;\n        const W = mundo.largura, H = mundo.altura, t = mundo.t, m = mundo.mouse;\n        const tx = m.parado ? W / 2 + Math.cos(t * 0.5) * W * 0.32 : m.x;\n        const ty = m.parado ? H * 0.36 + Math.sin(t) * H * 0.13 : limitar(m.y, 30, H - 30);\n        const L = c[0];\n        L.px = L.x; L.py = L.y;\n        L.x += (tx - L.x) * 0.07; L.y += (ty - L.y) * 0.07;\n        for (let i = 0; i \u003c c.length; i++) {\n          const p = c[i];\n          let dx, dy;\n          if (i === 0) {\n            dx = p.x - p.px; dy = p.y - p.py;\n            if (Math.hypot(dx, dy) \u003c 0.4) { dx = p.f; dy = 0; }\n          } else {\n            const l = c[i - 1];\n            dx = p.x - l.x; dy = p.y - l.y;\n            const d = Math.hypot(dx, dy) || 1, g = gaps[i] * mundo.escala;\n            p.x = l.x + dx / d * g; p.y = l.y + dy / d * g;\n            dx = -dx; dy = -dy;\n          }\n          const cos = dx / (Math.hypot(dx, dy) || 1);\n          if (cos > 0.25) p.f = 1; else if (cos \u003c -0.25) p.f = -1;\n          const incl = limitar(Math.atan2(dy, Math.abs(dx)), -0.6, 0.6);\n          let da = (p.f > 0 ? incl : Math.PI - incl) - p.a;\n          while (da > Math.PI) da -= 2 * Math.PI;\n          while (da \u003c -Math.PI) da += 2 * Math.PI;\n          p.a += da * 0.18;\n        }\n      }\n\n      function desenharObjetos(frente) {\n        for (const o of mundo.objetos) if (!!o.frente === frente) o.desenhar(ctx, mundo);\n      }\n\n      function quadro(ts) {\n        if (!vivo) return;\n        try {\n          raf = window.requestAnimationFrame(quadro);\n          if (document.hidden) { ultimoTs = null; return; }\n          const dt = ultimoTs === null ? 1 / 60 : Math.min((ts - ultimoTs) / 1000, 0.05);\n          ultimoTs = ts;\n          mundo.t += dt;\n          mundo.mouse.parado = mundo.t - ultimoMov > 5;\n          ctx.clearRect(0, 0, mundo.largura, mundo.altura);\n          passoCadeia();\n          if (evento.quadro) evento.quadro(mundo);\n          mundo.objetos = mundo.objetos.filter(o => o.passo(mundo));\n          desenharObjetos(false);\n          if (evento.desenharSegmento) {\n            for (let i = mundo.cadeia.length - 1; i >= 0; i--) {\n              const s = mundo.cadeia[i];\n              ctx.save();\n              ctx.translate(s.x, s.y + Math.sin(mundo.t * 6 + i) * 2);\n              ctx.rotate(s.a);\n              if (Math.cos(s.a) \u003c 0) ctx.scale(1, -1);\n              ctx.scale(mundo.escala, mundo.escala);\n              evento.desenharSegmento(ctx, i, mundo);\n              ctx.restore();\n            }\n          }\n          desenharObjetos(true);\n          mundo.mouse.vx *= 0.9; mundo.mouse.vy *= 0.9;\n        } catch (erro) { parar(); reportar(erro); }\n      }\n\n      function parar() {\n        if (!vivo) return;\n        vivo = false;\n        window.cancelAnimationFrame(raf);\n        window.removeEventListener('pointermove', aoMover);\n        window.removeEventListener('pointerdown', aoClicar);\n        window.removeEventListener('resize', medir);\n        if (cv.parentNode) cv.parentNode.removeChild(cv);\n      }\n\n      if (evento.iniciar) evento.iniciar(mundo);\n      raf = window.requestAnimationFrame(quadro);\n      return { parar, mundo };\n    }\n\n    function rodarBloco(itens) {\n      if (window.__animaSazonal) return;\n      window.__animaSazonal = true;\n      function iniciar() {\n        try {\n          if (!ambientePermite(window)) return;\n          const sessao = new Set();\n          let armazenamento = null;\n          try { armazenamento = window.localStorage; } catch (_) {}\n          if (!armazenamento) armazenamento = { getItem() { return null; }, setItem() {} };\n          const busca = (window.location && window.location.search) || '';\n          const escolha = escolherItem(itens, new Date(), busca, (id, j) => estaDispensado(id, j, armazenamento, sessao));\n          if (!escolha) return;\n          const evento = EVENTOS[escolha.item.id];\n          if (!evento) return;\n          const inst = animar(evento, Object.assign({}, evento.opcoes, escolha.item.opcoes));\n          const detector = criarDetectorEsc();\n          const aoTeclar = e => {\n            if (!detector(e)) return;\n            dispensar(escolha.item.id, escolha.janela, armazenamento, sessao);\n            inst.parar();\n            window.removeEventListener('keydown', aoTeclar);\n          };\n          window.addEventListener('keydown', aoTeclar);\n        } catch (erro) { reportar(erro); }\n      }\n      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar, { once: true });\n      else iniciar();\n    }\n\n    /* ---------- Natal: trenó com renas e rastro de estrelas ---------- */\n\n    registrar({\n      id: 'natal',\n      nome: 'Natal',\n      cor: '#d62839',\n      descricao: 'Trenó com renas e rastro de estrelas',\n      quando: { de: '01/12', ate: '25/12' },\n      opcoes: { presentes: false },\n      corrente: [0, 58, 58, 82], // 3 renas + trenó\n\n      iniciar(mundo) {\n        // Rédeas: do trenó até o peito de cada rena, atrás de tudo.\n        mundo.objetos.push({\n          passo: () => true,\n          desenhar(ctx, m) {\n            const c = m.cadeia, n = c.length - 1, e = m.escala, bob = i => Math.sin(m.t * 6 + i) * 2;\n            const [hx, hy0] = paraMundo(c[n], 17, -22, e), hy = hy0 + bob(n);\n            ctx.strokeStyle = 'rgba(255,209,102,.8)';\n            ctx.lineWidth = 1.3;\n            for (let i = 0; i \u003c n; i++) {\n              const [cx, cy0] = paraMundo(c[i], 14, -4, e), cy = cy0 + bob(i);\n              ctx.beginPath();\n              ctx.moveTo(hx, hy);\n              ctx.quadraticCurveTo((hx + cx) / 2, (hy + cy) / 2 + 10 * e, cx, cy);\n              ctx.stroke();\n            }\n          },\n        });\n      },\n\n      quadro(mundo) {\n        const treno = mundo.cadeia[mundo.cadeia.length - 1];\n        const [ex, ey] = paraMundo(treno, -44, 8, mundo.escala);\n        for (let k = 0; k \u003c 2; k++) mundo.objetos.push(estrelinha(ex + aleatorio(-4, 4), ey + aleatorio(-4, 4)));\n      },\n\n      desenharSegmento(ctx, i, mundo) {\n        if (i === mundo.cadeia.length - 1) desenharTreno(ctx);\n        else desenharRena(ctx, i, mundo.t);\n      },\n\n      aoClicar(x, y, mundo) {\n        if (!mundo.opcoes.presentes) return;\n        const c = mundo.cadeia, treno = c[c.length - 1];\n        const [gx, gy] = paraMundo(treno, -27, -24, mundo.escala);\n        mundo.objetos.push(presente(gx, gy, (c[0].x - c[0].px) * 0.6, mundo));\n      },\n    });\n\n    function estrelinha(x, y) {\n      return {\n        x, y, vx: aleatorio(-0.6, 0.6), vy: aleatorio(-0.2, 0.8), vida: 1, tam: aleatorio(1, 3),\n        cor: Math.random() \u003c 0.6 ? '245,180,0' : '90,160,230',\n        passo() { this.x += this.vx; this.y += this.vy; this.vida -= 0.016; return this.vida > 0; },\n        desenhar(ctx, m) {\n          ctx.save();\n          ctx.fillStyle = `rgba(${this.cor},${this.vida})`;\n          if (this.tam > 2.4) {\n            ctx.translate(this.x, this.y);\n            ctx.rotate(m.t * 2);\n            ctx.fillRect(-this.tam * 1.5, -0.6, this.tam * 3, 1.2);\n            ctx.fillRect(-0.6, -this.tam * 1.5, 1.2, this.tam * 3);\n          } else {\n            ctx.beginPath();\n            ctx.arc(this.x, this.y, this.tam, 0, Math.PI * 2);\n            ctx.fill();\n          }\n          ctx.restore();\n        },\n      };\n    }\n\n    const CORES_NATAL = ['#d62839', '#2f9e5a', '#4cc9f0', '#c77dff', '#ffd166'];\n    const corNatal = () => CORES_NATAL[Math.floor(Math.random() * CORES_NATAL.length)];\n\n    function presente(x, y, vx, mundo) {\n      const s = aleatorio(16, 24) * mundo.escala;\n      const cor = corNatal(), fita = corNatal();\n      return {\n        x, y, vx, vy: -2, rot: 0, vr: aleatorio(-0.15, 0.15), quiques: 0, parado: 0,\n        passo(m) {\n          const chao = m.altura - 12;\n          if (this.parado) return ++this.parado \u003c 600;\n          this.vy += 0.35; this.x += this.vx; this.y += this.vy; this.vx *= 0.99; this.rot += this.vr;\n          if (this.y > chao - s / 2) {\n            this.y = chao - s / 2; this.vy *= -0.42; this.vx *= 0.6; this.vr *= 0.5; this.quiques++;\n            if (this.quiques === 1) for (let i = 0; i \u003c 46; i++) m.objetos.push(confete(this.x, this.y, i));\n            if (this.quiques >= 3 || Math.abs(this.vy) \u003c 1) { this.parado = 1; this.rot = 0; }\n          }\n          return true;\n        },\n        desenhar(ctx) {\n          ctx.save();\n          ctx.translate(this.x, this.y);\n          ctx.rotate(this.rot);\n          if (this.parado > 480) ctx.globalAlpha = Math.max(0, (600 - this.parado) / 120);\n          ctx.fillStyle = cor; ctx.fillRect(-s / 2, -s / 2, s, s);\n          ctx.fillStyle = fita === cor ? '#ffd166' : fita;\n          ctx.fillRect(-s * 0.1, -s / 2, s * 0.2, s);\n          ctx.fillRect(-s / 2, -s * 0.1, s, s * 0.2);\n          ctx.beginPath();\n          ctx.ellipse(-s * 0.18, -s / 2 - 3, s * 0.2, s * 0.12, 0.5, 0, Math.PI * 2);\n          ctx.ellipse(s * 0.18, -s / 2 - 3, s * 0.2, s * 0.12, -0.5, 0, Math.PI * 2);\n          ctx.fill();\n          ctx.restore();\n        },\n      };\n    }\n\n    function confete(x, y, i) {\n      return {\n        x, y, vx: aleatorio(-5, 5), vy: aleatorio(-9, -3), r: aleatorio(0, 6), vr: aleatorio(-0.3, 0.3),\n        vida: 1, cor: CORES_NATAL[i % CORES_NATAL.length], frente: true,\n        passo() { this.vy += 0.22; this.vx *= 0.98; this.x += this.vx; this.y += this.vy; this.r += this.vr; this.vida -= 0.01; return this.vida > 0; },\n        desenhar(ctx) {\n          ctx.save();\n          ctx.translate(this.x, this.y); ctx.rotate(this.r);\n          ctx.globalAlpha = Math.max(this.vida, 0); ctx.fillStyle = this.cor;\n          ctx.fillRect(-4, -2, 8, 4);\n          ctx.restore();\n        },\n      };\n    }\n\n    function desenharRena(ctx, i, t) {\n      const g = t * 13 + i * 1.4;\n      ctx.strokeStyle = '#5a3a1c'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';\n      for (const [lx, ph] of [[-15, 0], [-9, Math.PI], [11, Math.PI * 0.5], [17, Math.PI * 1.5]]) {\n        const s = Math.sin(g + ph);\n        ctx.beginPath(); ctx.moveTo(lx, 5); ctx.lineTo(lx + s * 8, 16); ctx.lineTo(lx + s * 11, 23); ctx.stroke();\n      }\n      elipse(ctx, -22, -5, 4.5, 3.5, 0, '#f4f8ff');\n      elipse(ctx, 0, 0, 22, 11, 0, '#9a6634');\n      elipse(ctx, 3, 4, 14, 5, 0, '#c99a64');\n      ctx.strokeStyle = '#9a6634'; ctx.lineWidth = 9;\n      ctx.beginPath(); ctx.moveTo(13, -3); ctx.lineTo(23, -15); ctx.stroke();\n      ctx.strokeStyle = '#e8d3a8'; ctx.lineWidth = 2.2; ctx.beginPath();\n      ctx.moveTo(23, -22); ctx.lineTo(18, -38); ctx.moveTo(20, -31); ctx.lineTo(12, -36); ctx.moveTo(19, -35); ctx.lineTo(22, -42);\n      ctx.moveTo(27, -23); ctx.lineTo(30, -38); ctx.moveTo(29, -32); ctx.lineTo(37, -36);\n      ctx.stroke();\n      elipse(ctx, 28, -18, 10, 6.5, -0.15, '#a8703a');\n      elipse(ctx, 21, -24, 4.5, 2, -0.7, '#7a4f26');\n      ctx.fillStyle = '#120a04'; ctx.beginPath(); ctx.arc(28, -20, 1.7, 0, Math.PI * 2); ctx.fill();\n      ctx.strokeStyle = '#d62839'; ctx.lineWidth = 3.5;\n      ctx.beginPath(); ctx.moveTo(11, -9); ctx.lineTo(17, 3); ctx.stroke();\n      ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(15, 0, 2.6, 0, Math.PI * 2); ctx.fill();\n      if (i === 0) { // Rudolph\n        ctx.fillStyle = `rgba(255,60,60,${0.35 + Math.sin(t * 5) * 0.15})`;\n        ctx.beginPath(); ctx.arc(37.5, -17, 11, 0, Math.PI * 2); ctx.fill();\n        ctx.fillStyle = '#ff2b2b'; ctx.beginPath(); ctx.arc(37.5, -17, 3.8, 0, Math.PI * 2); ctx.fill();\n      } else {\n        ctx.fillStyle = '#2b1a0e'; ctx.beginPath(); ctx.arc(37, -17, 2.6, 0, Math.PI * 2); ctx.fill();\n      }\n    }\n\n    function desenharTreno(ctx) {\n      // saco de presentes\n      elipse(ctx, -27, -24, 15, 17, -0.2, '#2f6b3a');\n      ctx.fillStyle = '#ffd166'; ctx.fillRect(-31, -41, 8, 4);\n      // Papai Noel\n      elipse(ctx, -6, -21, 14, 16, 0, '#d62839');\n      ctx.fillStyle = '#f4f8ff'; ctx.fillRect(-9, -36, 6, 22);\n      ctx.fillStyle = '#f2c7a5'; ctx.beginPath(); ctx.arc(-2, -42, 8, 0, Math.PI * 2); ctx.fill();\n      elipse(ctx, 1, -35, 8, 8, 0, '#f4f8ff');\n      ctx.fillStyle = '#d62839'; ctx.beginPath();\n      ctx.moveTo(-10, -46); ctx.lineTo(7, -46); ctx.quadraticCurveTo(-4, -62, -17, -58); ctx.closePath(); ctx.fill();\n      elipse(ctx, -1.5, -46, 9.5, 3.2, 0, '#f4f8ff');\n      ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.arc(-17, -58, 3.6, 0, Math.PI * 2); ctx.fill();\n      ctx.fillStyle = '#120a04'; ctx.beginPath(); ctx.arc(1, -43, 1.3, 0, Math.PI * 2); ctx.fill();\n      ctx.strokeStyle = '#d62839'; ctx.lineWidth = 6; ctx.lineCap = 'round';\n      ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(15, -22); ctx.stroke();\n      ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.arc(17, -22, 3.6, 0, Math.PI * 2); ctx.fill();\n      // trenó\n      const gr = ctx.createLinearGradient(0, -30, 0, 6);\n      gr.addColorStop(0, '#ff4b5c'); gr.addColorStop(1, '#9c1424');\n      ctx.fillStyle = gr; ctx.beginPath();\n      ctx.moveTo(-44, -32); ctx.quadraticCurveTo(-48, 2, -28, 4); ctx.lineTo(22, 4);\n      ctx.quadraticCurveTo(36, 4, 35, -9); ctx.quadraticCurveTo(34, -17, 26, -14);\n      ctx.lineTo(14, -10); ctx.lineTo(-32, -10); ctx.lineTo(-34, -32); ctx.closePath(); ctx.fill();\n      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.stroke();\n      ctx.lineWidth = 3; ctx.beginPath();\n      ctx.moveTo(-28, 4); ctx.lineTo(-28, 14); ctx.moveTo(16, 4); ctx.lineTo(16, 14);\n      ctx.moveTo(-42, 14); ctx.lineTo(32, 14); ctx.quadraticCurveTo(46, 14, 44, 3); ctx.quadraticCurveTo(42, -3, 37, 1);\n      ctx.stroke();\n    }\n\n    rodarBloco([{ id: 'natal', quando: QUANDO, opcoes: OPCOES }]);\n  } catch (e) {\n    try { if (window.__animaSazonalErro) window.__animaSazonalErro(e); } catch (_) {}\n  }\n})();\n"}];
+const TODAS = {"kb":21.7,"js":"/* Animações sazonais · todas as datas num bloco só\n   Cada animação aparece sozinha na sua janela em QUANDO, todo ano.\n   Testar agora: abra a página com ?anima=\u003cid>  ·  Dispensar: Esc duas vezes */\n(() => {\n  const QUANDO = { // edite aqui\n    'natal': { de: '01/12', ate: '25/12' },\n  };\n  const OPCOES = {\n    'natal': { presentes: false },\n  };\n  try {\n    /* ---------- datas: quando cada animação aparece ---------- */\n\n    function somaDias(data, n) {\n      return new Date(data.getFullYear(), data.getMonth(), data.getDate() + n);\n    }\n\n    // Domingo de Páscoa (algoritmo gregoriano anônimo, Meeus/Jones/Butcher).\n    function pascoa(ano) {\n      const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100;\n      const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);\n      const g = Math.floor((b - f + 1) / 3);\n      const h = (19 * a + b - d - g + 15) % 30;\n      const i = Math.floor(c / 4), k = c % 4;\n      const l = (32 + 2 * e + 2 * i - h - k) % 7;\n      const m = Math.floor((a + 11 * h + 22 * l) / 451);\n      const x = h + l - 7 * m + 114;\n      return new Date(ano, Math.floor(x / 31) - 1, (x % 31) + 1);\n    }\n\n    // n-ésimo dia da semana do mês (mes0: 0-11, diaSemana: 0 = domingo).\n    function nesimoDiaSemana(ano, mes0, diaSemana, n) {\n      const primeiro = new Date(ano, mes0, 1).getDay();\n      return new Date(ano, mes0, 1 + ((diaSemana - primeiro + 7) % 7) + 7 * (n - 1));\n    }\n\n    function dataBase(regra, ano) {\n      switch (regra) {\n        case 'pascoa': return pascoa(ano);\n        case 'carnaval': return somaDias(pascoa(ano), -47);\n        case 'maes': return nesimoDiaSemana(ano, 4, 0, 2);\n        case 'pais': return nesimoDiaSemana(ano, 7, 0, 2);\n        case 'black-friday': return somaDias(nesimoDiaSemana(ano, 10, 4, 4), 1);\n        case 'programador': return somaDias(new Date(ano, 0, 1), 255);\n      }\n      return null;\n    }\n\n    function lerDiaMes(texto, ano) {\n      const [d, m] = String(texto).split('/').map(Number);\n      return new Date(ano, m - 1, d);\n    }\n\n    // Janelas [início, fim] que começam em `ano`; fim = meia-noite do último dia (o dia todo conta).\n    function janelas(quando, ano) {\n      if (!quando || quando === 'sempre') return [];\n      if (quando.regra) {\n        const base = dataBase(quando.regra, ano);\n        if (!base) return [];\n        return [[somaDias(base, -(quando.diasAntes || 0)), somaDias(base, quando.diasDepois || 0)]];\n      }\n      const inicio = lerDiaMes(quando.de, ano);\n      let fim = lerDiaMes(quando.ate, ano);\n      if (fim \u003c inicio) fim = lerDiaMes(quando.ate, ano + 1);\n      return [[inicio, fim]];\n    }\n\n    function janelaAtiva(quando, data) {\n      if (quando === 'sempre') return [new Date(0), new Date(8.64e15)];\n      const hoje = new Date(data.getFullYear(), data.getMonth(), data.getDate());\n      const ano = hoje.getFullYear();\n      for (const j of [...janelas(quando, ano - 1), ...janelas(quando, ano)])\n        if (hoje >= j[0] && hoje \u003c= j[1]) return j;\n      return null;\n    }\n\n    /* ---------- núcleo: escolha do evento, dispensa e ambiente ---------- */\n\n    const EVENTOS = {};\n    function registrar(evento) { EVENTOS[evento.id] = evento; }\n\n    function ambientePermite(win) {\n      try {\n        if (win.top !== win) return false;\n        if (typeof win.matchMedia !== 'function') return false;\n        if (!win.matchMedia('(pointer: fine)').matches) return false;\n        if (win.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;\n        return true;\n      } catch (_) { return false; }\n    }\n\n    function chaveDispensa(id) { return 'animaSazonal:' + id; }\n    function valorDispensa(janela) {\n      return janela[1].getTime() >= 8.64e15 ? 'sempre' : janela[1].toDateString();\n    }\n\n    function estaDispensado(id, janela, armazenamento, sessao) {\n      const v = valorDispensa(janela);\n      if (sessao.has(id + '|' + v)) return true;\n      try { return armazenamento.getItem(chaveDispensa(id)) === v; } catch (_) { return false; }\n    }\n\n    function dispensar(id, janela, armazenamento, sessao) {\n      const v = valorDispensa(janela);\n      sessao.add(id + '|' + v);\n      try { armazenamento.setItem(chaveDispensa(id), v); } catch (_) {}\n    }\n\n    function escolherItem(itens, data, busca, dispensado) {\n      const m = /[?&]anima=([^&#]*)/.exec(busca || '');\n      if (m) {\n        const id = decodeURIComponent(m[1]);\n        if (id === 'nenhuma') return null;\n        const forcado = itens.find(i => i.id === id);\n        if (forcado) return { item: forcado, janela: janelaAtiva('sempre', data) };\n      }\n      for (const item of itens) {\n        const janela = janelaAtiva(item.quando, data);\n        if (janela && !dispensado(item.id, janela)) return { item, janela };\n      }\n      return null;\n    }\n\n    function criarDetectorEsc() {\n      let ultimo = -Infinity;\n      return function (ev) {\n        if (ev.key !== 'Escape') return false;\n        const alvo = ev.target || {};\n        if (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName || '')) return false;\n        const duplo = ev.timeStamp - ultimo \u003c 600;\n        ultimo = duplo ? -Infinity : ev.timeStamp;\n        return duplo;\n      };\n    }\n\n    /* ---------- núcleo: motor de animação ---------- */\n\n    function aleatorio(a, b) { return a + Math.random() * (b - a); }\n    function limitar(v, a, b) { return Math.max(a, Math.min(b, v)); }\n\n    function elipse(ctx, x, y, rx, ry, rot, cor) {\n      ctx.beginPath();\n      ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2);\n      if (cor) { ctx.fillStyle = cor; ctx.fill(); }\n    }\n\n    // Converte um ponto local de um segmento (virado para +x) em coordenadas da tela.\n    function paraMundo(seg, lx, ly, escala) {\n      const c = Math.cos(seg.a), s = Math.sin(seg.a), fy = c \u003c 0 ? -ly : ly;\n      return [seg.x + (lx * c - fy * s) * escala, seg.y + (lx * s + fy * c) * escala];\n    }\n\n    function reportar(erro) {\n      try { if (window.__animaSazonalErro) window.__animaSazonalErro(erro); } catch (_) {}\n    }\n\n    function animar(evento, opcoes, alvo) {\n      const cv = document.createElement('canvas');\n      const ctx = cv.getContext('2d');\n      cv.setAttribute('aria-hidden', 'true');\n      cv.style.cssText = alvo\n        ? 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block'\n        : 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483646;display:block';\n      (alvo || document.documentElement).appendChild(cv);\n\n      const gaps = evento.corrente || [];\n      const mundo = {\n        ctx, largura: 0, altura: 0, escala: 1, t: 0, opcoes: opcoes || {},\n        mouse: { x: 0, y: 0, vx: 0, vy: 0, parado: true }, cadeia: [], objetos: [],\n      };\n      let vivo = true, raf = 0, ultimoTs = null, ultimoMov = -1e9;\n\n      function medir() {\n        const r = alvo ? alvo.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };\n        const dpr = Math.min(window.devicePixelRatio || 1, 2);\n        mundo.largura = r.width; mundo.altura = r.height;\n        cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);\n        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n        mundo.escala = alvo ? limitar(r.width / 700, 0.5, 0.8) : limitar(Math.min(r.width / 1300, r.height / 800), 0.55, 1.1);\n      }\n      medir();\n      mundo.cadeia = gaps.map((_, i) => ({ x: mundo.largura / 2 - i * 40, y: mundo.altura * 0.35, a: 0, f: 1, px: 0, py: 0 }));\n\n      function posicao(e) {\n        let x = e.clientX, y = e.clientY;\n        if (alvo) {\n          const r = alvo.getBoundingClientRect();\n          x -= r.left; y -= r.top;\n          if (x \u003c 0 || y \u003c 0 || x > r.width || y > r.height) return null;\n        }\n        return [x, y];\n      }\n      function aoMover(e) {\n        const p = posicao(e); if (!p) return;\n        const m = mundo.mouse;\n        m.vx = p[0] - m.x; m.vy = p[1] - m.y; m.x = p[0]; m.y = p[1];\n        ultimoMov = mundo.t;\n      }\n      function aoClicar(e) {\n        const p = posicao(e); if (!p) return;\n        try { evento.aoClicar(p[0], p[1], mundo); } catch (erro) { parar(); reportar(erro); }\n      }\n      window.addEventListener('pointermove', aoMover, { passive: true });\n      if (evento.aoClicar) window.addEventListener('pointerdown', aoClicar, { passive: true });\n      window.addEventListener('resize', medir);\n\n      function passoCadeia() {\n        const c = mundo.cadeia; if (!c.length) return;\n        const W = mundo.largura, H = mundo.altura, t = mundo.t, m = mundo.mouse;\n        const tx = m.parado ? W / 2 + Math.cos(t * 0.5) * W * 0.32 : m.x;\n        const ty = m.parado ? H * 0.36 + Math.sin(t) * H * 0.13 : limitar(m.y, 30, H - 30);\n        const L = c[0];\n        L.px = L.x; L.py = L.y;\n        L.x += (tx - L.x) * 0.07; L.y += (ty - L.y) * 0.07;\n        for (let i = 0; i \u003c c.length; i++) {\n          const p = c[i];\n          let dx, dy;\n          if (i === 0) {\n            dx = p.x - p.px; dy = p.y - p.py;\n            if (Math.hypot(dx, dy) \u003c 0.4) { dx = p.f; dy = 0; }\n          } else {\n            const l = c[i - 1];\n            dx = p.x - l.x; dy = p.y - l.y;\n            const d = Math.hypot(dx, dy) || 1, g = gaps[i] * mundo.escala;\n            p.x = l.x + dx / d * g; p.y = l.y + dy / d * g;\n            dx = -dx; dy = -dy;\n          }\n          const cos = dx / (Math.hypot(dx, dy) || 1);\n          if (cos > 0.25) p.f = 1; else if (cos \u003c -0.25) p.f = -1;\n          const incl = limitar(Math.atan2(dy, Math.abs(dx)), -0.6, 0.6);\n          let da = (p.f > 0 ? incl : Math.PI - incl) - p.a;\n          while (da > Math.PI) da -= 2 * Math.PI;\n          while (da \u003c -Math.PI) da += 2 * Math.PI;\n          p.a += da * 0.18;\n        }\n      }\n\n      function desenharObjetos(frente) {\n        for (const o of mundo.objetos) if (!!o.frente === frente) o.desenhar(ctx, mundo);\n      }\n\n      function quadro(ts) {\n        if (!vivo) return;\n        try {\n          raf = window.requestAnimationFrame(quadro);\n          if (document.hidden) { ultimoTs = null; return; }\n          const dt = ultimoTs === null ? 1 / 60 : Math.min((ts - ultimoTs) / 1000, 0.05);\n          ultimoTs = ts;\n          mundo.t += dt;\n          mundo.mouse.parado = mundo.t - ultimoMov > 5;\n          ctx.clearRect(0, 0, mundo.largura, mundo.altura);\n          passoCadeia();\n          if (evento.quadro) evento.quadro(mundo);\n          mundo.objetos = mundo.objetos.filter(o => o.passo(mundo));\n          desenharObjetos(false);\n          if (evento.desenharSegmento) {\n            for (let i = mundo.cadeia.length - 1; i >= 0; i--) {\n              const s = mundo.cadeia[i];\n              ctx.save();\n              ctx.translate(s.x, s.y + Math.sin(mundo.t * 6 + i) * 2);\n              ctx.rotate(s.a);\n              if (Math.cos(s.a) \u003c 0) ctx.scale(1, -1);\n              ctx.scale(mundo.escala, mundo.escala);\n              evento.desenharSegmento(ctx, i, mundo);\n              ctx.restore();\n            }\n          }\n          desenharObjetos(true);\n          mundo.mouse.vx *= 0.9; mundo.mouse.vy *= 0.9;\n        } catch (erro) { parar(); reportar(erro); }\n      }\n\n      function parar() {\n        if (!vivo) return;\n        vivo = false;\n        window.cancelAnimationFrame(raf);\n        window.removeEventListener('pointermove', aoMover);\n        window.removeEventListener('pointerdown', aoClicar);\n        window.removeEventListener('resize', medir);\n        if (cv.parentNode) cv.parentNode.removeChild(cv);\n      }\n\n      if (evento.iniciar) evento.iniciar(mundo);\n      raf = window.requestAnimationFrame(quadro);\n      return { parar, mundo };\n    }\n\n    function rodarBloco(itens) {\n      if (window.__animaSazonal) return;\n      window.__animaSazonal = true;\n      function iniciar() {\n        try {\n          if (!ambientePermite(window)) return;\n          const sessao = new Set();\n          let armazenamento = null;\n          try { armazenamento = window.localStorage; } catch (_) {}\n          if (!armazenamento) armazenamento = { getItem() { return null; }, setItem() {} };\n          const busca = (window.location && window.location.search) || '';\n          const escolha = escolherItem(itens, new Date(), busca, (id, j) => estaDispensado(id, j, armazenamento, sessao));\n          if (!escolha) return;\n          const evento = EVENTOS[escolha.item.id];\n          if (!evento) return;\n          const inst = animar(evento, Object.assign({}, evento.opcoes, escolha.item.opcoes));\n          const detector = criarDetectorEsc();\n          const aoTeclar = e => {\n            if (!detector(e)) return;\n            dispensar(escolha.item.id, escolha.janela, armazenamento, sessao);\n            inst.parar();\n            window.removeEventListener('keydown', aoTeclar);\n          };\n          window.addEventListener('keydown', aoTeclar);\n        } catch (erro) { reportar(erro); }\n      }\n      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar, { once: true });\n      else iniciar();\n    }\n\n    /* ---------- Natal: trenó com renas e rastro de estrelas ---------- */\n\n    registrar({\n      id: 'natal',\n      nome: 'Natal',\n      cor: '#d62839',\n      descricao: 'Trenó com renas e rastro de estrelas',\n      quando: { de: '01/12', ate: '25/12' },\n      opcoes: { presentes: false },\n      corrente: [0, 58, 58, 82], // 3 renas + trenó\n\n      iniciar(mundo) {\n        // Rédeas: do trenó até o peito de cada rena, atrás de tudo.\n        mundo.objetos.push({\n          passo: () => true,\n          desenhar(ctx, m) {\n            const c = m.cadeia, n = c.length - 1, e = m.escala, bob = i => Math.sin(m.t * 6 + i) * 2;\n            const [hx, hy0] = paraMundo(c[n], 17, -22, e), hy = hy0 + bob(n);\n            ctx.strokeStyle = 'rgba(255,209,102,.8)';\n            ctx.lineWidth = 1.3;\n            for (let i = 0; i \u003c n; i++) {\n              const [cx, cy0] = paraMundo(c[i], 14, -4, e), cy = cy0 + bob(i);\n              ctx.beginPath();\n              ctx.moveTo(hx, hy);\n              ctx.quadraticCurveTo((hx + cx) / 2, (hy + cy) / 2 + 10 * e, cx, cy);\n              ctx.stroke();\n            }\n          },\n        });\n      },\n\n      quadro(mundo) {\n        const treno = mundo.cadeia[mundo.cadeia.length - 1];\n        const [ex, ey] = paraMundo(treno, -44, 8, mundo.escala);\n        for (let k = 0; k \u003c 2; k++) mundo.objetos.push(estrelinha(ex + aleatorio(-4, 4), ey + aleatorio(-4, 4)));\n      },\n\n      desenharSegmento(ctx, i, mundo) {\n        if (i === mundo.cadeia.length - 1) desenharTreno(ctx);\n        else desenharRena(ctx, i, mundo.t);\n      },\n\n      aoClicar(x, y, mundo) {\n        if (!mundo.opcoes.presentes) return;\n        const c = mundo.cadeia, treno = c[c.length - 1];\n        const [gx, gy] = paraMundo(treno, -27, -24, mundo.escala);\n        mundo.objetos.push(presente(gx, gy, (c[0].x - c[0].px) * 0.6, mundo));\n      },\n    });\n\n    function estrelinha(x, y) {\n      return {\n        x, y, vx: aleatorio(-0.6, 0.6), vy: aleatorio(-0.2, 0.8), vida: 1, tam: aleatorio(1, 3),\n        cor: Math.random() \u003c 0.6 ? '245,180,0' : '90,160,230',\n        passo() { this.x += this.vx; this.y += this.vy; this.vida -= 0.016; return this.vida > 0; },\n        desenhar(ctx, m) {\n          ctx.save();\n          ctx.fillStyle = `rgba(${this.cor},${this.vida})`;\n          if (this.tam > 2.4) {\n            ctx.translate(this.x, this.y);\n            ctx.rotate(m.t * 2);\n            ctx.fillRect(-this.tam * 1.5, -0.6, this.tam * 3, 1.2);\n            ctx.fillRect(-0.6, -this.tam * 1.5, 1.2, this.tam * 3);\n          } else {\n            ctx.beginPath();\n            ctx.arc(this.x, this.y, this.tam, 0, Math.PI * 2);\n            ctx.fill();\n          }\n          ctx.restore();\n        },\n      };\n    }\n\n    const CORES_NATAL = ['#d62839', '#2f9e5a', '#4cc9f0', '#c77dff', '#ffd166'];\n    const corNatal = () => CORES_NATAL[Math.floor(Math.random() * CORES_NATAL.length)];\n\n    function presente(x, y, vx, mundo) {\n      const s = aleatorio(16, 24) * mundo.escala;\n      const cor = corNatal(), fita = corNatal();\n      return {\n        x, y, vx, vy: -2, rot: 0, vr: aleatorio(-0.15, 0.15), quiques: 0, parado: 0,\n        passo(m) {\n          const chao = m.altura - 12;\n          if (this.parado) return ++this.parado \u003c 600;\n          this.vy += 0.35; this.x += this.vx; this.y += this.vy; this.vx *= 0.99; this.rot += this.vr;\n          if (this.y > chao - s / 2) {\n            this.y = chao - s / 2; this.vy *= -0.42; this.vx *= 0.6; this.vr *= 0.5; this.quiques++;\n            if (this.quiques === 1) for (let i = 0; i \u003c 46; i++) m.objetos.push(confete(this.x, this.y, i));\n            if (this.quiques >= 3 || Math.abs(this.vy) \u003c 1) { this.parado = 1; this.rot = 0; }\n          }\n          return true;\n        },\n        desenhar(ctx) {\n          ctx.save();\n          ctx.translate(this.x, this.y);\n          ctx.rotate(this.rot);\n          if (this.parado > 480) ctx.globalAlpha = Math.max(0, (600 - this.parado) / 120);\n          ctx.fillStyle = cor; ctx.fillRect(-s / 2, -s / 2, s, s);\n          ctx.fillStyle = fita === cor ? '#ffd166' : fita;\n          ctx.fillRect(-s * 0.1, -s / 2, s * 0.2, s);\n          ctx.fillRect(-s / 2, -s * 0.1, s, s * 0.2);\n          ctx.beginPath();\n          ctx.ellipse(-s * 0.18, -s / 2 - 3, s * 0.2, s * 0.12, 0.5, 0, Math.PI * 2);\n          ctx.ellipse(s * 0.18, -s / 2 - 3, s * 0.2, s * 0.12, -0.5, 0, Math.PI * 2);\n          ctx.fill();\n          ctx.restore();\n        },\n      };\n    }\n\n    function confete(x, y, i) {\n      return {\n        x, y, vx: aleatorio(-5, 5), vy: aleatorio(-9, -3), r: aleatorio(0, 6), vr: aleatorio(-0.3, 0.3),\n        vida: 1, cor: CORES_NATAL[i % CORES_NATAL.length], frente: true,\n        passo() { this.vy += 0.22; this.vx *= 0.98; this.x += this.vx; this.y += this.vy; this.r += this.vr; this.vida -= 0.01; return this.vida > 0; },\n        desenhar(ctx) {\n          ctx.save();\n          ctx.translate(this.x, this.y); ctx.rotate(this.r);\n          ctx.globalAlpha = Math.max(this.vida, 0); ctx.fillStyle = this.cor;\n          ctx.fillRect(-4, -2, 8, 4);\n          ctx.restore();\n        },\n      };\n    }\n\n    function desenharRena(ctx, i, t) {\n      const g = t * 13 + i * 1.4;\n      ctx.strokeStyle = '#5a3a1c'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';\n      for (const [lx, ph] of [[-15, 0], [-9, Math.PI], [11, Math.PI * 0.5], [17, Math.PI * 1.5]]) {\n        const s = Math.sin(g + ph);\n        ctx.beginPath(); ctx.moveTo(lx, 5); ctx.lineTo(lx + s * 8, 16); ctx.lineTo(lx + s * 11, 23); ctx.stroke();\n      }\n      elipse(ctx, -22, -5, 4.5, 3.5, 0, '#f4f8ff');\n      elipse(ctx, 0, 0, 22, 11, 0, '#9a6634');\n      elipse(ctx, 3, 4, 14, 5, 0, '#c99a64');\n      ctx.strokeStyle = '#9a6634'; ctx.lineWidth = 9;\n      ctx.beginPath(); ctx.moveTo(13, -3); ctx.lineTo(23, -15); ctx.stroke();\n      ctx.strokeStyle = '#e8d3a8'; ctx.lineWidth = 2.2; ctx.beginPath();\n      ctx.moveTo(23, -22); ctx.lineTo(18, -38); ctx.moveTo(20, -31); ctx.lineTo(12, -36); ctx.moveTo(19, -35); ctx.lineTo(22, -42);\n      ctx.moveTo(27, -23); ctx.lineTo(30, -38); ctx.moveTo(29, -32); ctx.lineTo(37, -36);\n      ctx.stroke();\n      elipse(ctx, 28, -18, 10, 6.5, -0.15, '#a8703a');\n      elipse(ctx, 21, -24, 4.5, 2, -0.7, '#7a4f26');\n      ctx.fillStyle = '#120a04'; ctx.beginPath(); ctx.arc(28, -20, 1.7, 0, Math.PI * 2); ctx.fill();\n      ctx.strokeStyle = '#d62839'; ctx.lineWidth = 3.5;\n      ctx.beginPath(); ctx.moveTo(11, -9); ctx.lineTo(17, 3); ctx.stroke();\n      ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(15, 0, 2.6, 0, Math.PI * 2); ctx.fill();\n      if (i === 0) { // Rudolph\n        ctx.fillStyle = `rgba(255,60,60,${0.35 + Math.sin(t * 5) * 0.15})`;\n        ctx.beginPath(); ctx.arc(37.5, -17, 11, 0, Math.PI * 2); ctx.fill();\n        ctx.fillStyle = '#ff2b2b'; ctx.beginPath(); ctx.arc(37.5, -17, 3.8, 0, Math.PI * 2); ctx.fill();\n      } else {\n        ctx.fillStyle = '#2b1a0e'; ctx.beginPath(); ctx.arc(37, -17, 2.6, 0, Math.PI * 2); ctx.fill();\n      }\n    }\n\n    function desenharTreno(ctx) {\n      // saco de presentes\n      elipse(ctx, -27, -24, 15, 17, -0.2, '#2f6b3a');\n      ctx.fillStyle = '#ffd166'; ctx.fillRect(-31, -41, 8, 4);\n      // Papai Noel\n      elipse(ctx, -6, -21, 14, 16, 0, '#d62839');\n      ctx.fillStyle = '#f4f8ff'; ctx.fillRect(-9, -36, 6, 22);\n      ctx.fillStyle = '#f2c7a5'; ctx.beginPath(); ctx.arc(-2, -42, 8, 0, Math.PI * 2); ctx.fill();\n      elipse(ctx, 1, -35, 8, 8, 0, '#f4f8ff');\n      ctx.fillStyle = '#d62839'; ctx.beginPath();\n      ctx.moveTo(-10, -46); ctx.lineTo(7, -46); ctx.quadraticCurveTo(-4, -62, -17, -58); ctx.closePath(); ctx.fill();\n      elipse(ctx, -1.5, -46, 9.5, 3.2, 0, '#f4f8ff');\n      ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.arc(-17, -58, 3.6, 0, Math.PI * 2); ctx.fill();\n      ctx.fillStyle = '#120a04'; ctx.beginPath(); ctx.arc(1, -43, 1.3, 0, Math.PI * 2); ctx.fill();\n      ctx.strokeStyle = '#d62839'; ctx.lineWidth = 6; ctx.lineCap = 'round';\n      ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(15, -22); ctx.stroke();\n      ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.arc(17, -22, 3.6, 0, Math.PI * 2); ctx.fill();\n      // trenó\n      const gr = ctx.createLinearGradient(0, -30, 0, 6);\n      gr.addColorStop(0, '#ff4b5c'); gr.addColorStop(1, '#9c1424');\n      ctx.fillStyle = gr; ctx.beginPath();\n      ctx.moveTo(-44, -32); ctx.quadraticCurveTo(-48, 2, -28, 4); ctx.lineTo(22, 4);\n      ctx.quadraticCurveTo(36, 4, 35, -9); ctx.quadraticCurveTo(34, -17, 26, -14);\n      ctx.lineTo(14, -10); ctx.lineTo(-32, -10); ctx.lineTo(-34, -32); ctx.closePath(); ctx.fill();\n      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.stroke();\n      ctx.lineWidth = 3; ctx.beginPath();\n      ctx.moveTo(-28, 4); ctx.lineTo(-28, 14); ctx.moveTo(16, 4); ctx.lineTo(16, 14);\n      ctx.moveTo(-42, 14); ctx.lineTo(32, 14); ctx.quadraticCurveTo(46, 14, 44, 3); ctx.quadraticCurveTo(42, -3, 37, 1);\n      ctx.stroke();\n    }\n\n    rodarBloco(Object.keys(QUANDO).map(id => ({ id, quando: QUANDO[id], opcoes: OPCOES[id] || {} })));\n  } catch (e) {\n    try { if (window.__animaSazonalErro) window.__animaSazonalErro(e); } catch (_) {}\n  }\n})();\n"};
+
+const { janelas, janelaAtiva, animar, EVENTOS } = (() => {
+/* ---------- datas: quando cada animação aparece ---------- */
+
+function somaDias(data, n) {
+  return new Date(data.getFullYear(), data.getMonth(), data.getDate() + n);
+}
+
+// Domingo de Páscoa (algoritmo gregoriano anônimo, Meeus/Jones/Butcher).
+function pascoa(ano) {
+  const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const x = h + l - 7 * m + 114;
+  return new Date(ano, Math.floor(x / 31) - 1, (x % 31) + 1);
+}
+
+// n-ésimo dia da semana do mês (mes0: 0-11, diaSemana: 0 = domingo).
+function nesimoDiaSemana(ano, mes0, diaSemana, n) {
+  const primeiro = new Date(ano, mes0, 1).getDay();
+  return new Date(ano, mes0, 1 + ((diaSemana - primeiro + 7) % 7) + 7 * (n - 1));
+}
+
+function dataBase(regra, ano) {
+  switch (regra) {
+    case 'pascoa': return pascoa(ano);
+    case 'carnaval': return somaDias(pascoa(ano), -47);
+    case 'maes': return nesimoDiaSemana(ano, 4, 0, 2);
+    case 'pais': return nesimoDiaSemana(ano, 7, 0, 2);
+    case 'black-friday': return somaDias(nesimoDiaSemana(ano, 10, 4, 4), 1);
+    case 'programador': return somaDias(new Date(ano, 0, 1), 255);
+  }
+  return null;
+}
+
+function lerDiaMes(texto, ano) {
+  const [d, m] = String(texto).split('/').map(Number);
+  return new Date(ano, m - 1, d);
+}
+
+// Janelas [início, fim] que começam em `ano`; fim = meia-noite do último dia (o dia todo conta).
+function janelas(quando, ano) {
+  if (!quando || quando === 'sempre') return [];
+  if (quando.regra) {
+    const base = dataBase(quando.regra, ano);
+    if (!base) return [];
+    return [[somaDias(base, -(quando.diasAntes || 0)), somaDias(base, quando.diasDepois || 0)]];
+  }
+  const inicio = lerDiaMes(quando.de, ano);
+  let fim = lerDiaMes(quando.ate, ano);
+  if (fim < inicio) fim = lerDiaMes(quando.ate, ano + 1);
+  return [[inicio, fim]];
+}
+
+function janelaAtiva(quando, data) {
+  if (quando === 'sempre') return [new Date(0), new Date(8.64e15)];
+  const hoje = new Date(data.getFullYear(), data.getMonth(), data.getDate());
+  const ano = hoje.getFullYear();
+  for (const j of [...janelas(quando, ano - 1), ...janelas(quando, ano)])
+    if (hoje >= j[0] && hoje <= j[1]) return j;
+  return null;
+}
+
+/* ---------- núcleo: escolha do evento, dispensa e ambiente ---------- */
+
+const EVENTOS = {};
+function registrar(evento) { EVENTOS[evento.id] = evento; }
+
+function ambientePermite(win) {
+  try {
+    if (win.top !== win) return false;
+    if (typeof win.matchMedia !== 'function') return false;
+    if (!win.matchMedia('(pointer: fine)').matches) return false;
+    if (win.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    return true;
+  } catch (_) { return false; }
+}
+
+function chaveDispensa(id) { return 'animaSazonal:' + id; }
+function valorDispensa(janela) {
+  return janela[1].getTime() >= 8.64e15 ? 'sempre' : janela[1].toDateString();
+}
+
+function estaDispensado(id, janela, armazenamento, sessao) {
+  const v = valorDispensa(janela);
+  if (sessao.has(id + '|' + v)) return true;
+  try { return armazenamento.getItem(chaveDispensa(id)) === v; } catch (_) { return false; }
+}
+
+function dispensar(id, janela, armazenamento, sessao) {
+  const v = valorDispensa(janela);
+  sessao.add(id + '|' + v);
+  try { armazenamento.setItem(chaveDispensa(id), v); } catch (_) {}
+}
+
+function escolherItem(itens, data, busca, dispensado) {
+  const m = /[?&]anima=([^&#]*)/.exec(busca || '');
+  if (m) {
+    const id = decodeURIComponent(m[1]);
+    if (id === 'nenhuma') return null;
+    const forcado = itens.find(i => i.id === id);
+    if (forcado) return { item: forcado, janela: janelaAtiva('sempre', data) };
+  }
+  for (const item of itens) {
+    const janela = janelaAtiva(item.quando, data);
+    if (janela && !dispensado(item.id, janela)) return { item, janela };
+  }
+  return null;
+}
+
+function criarDetectorEsc() {
+  let ultimo = -Infinity;
+  return function (ev) {
+    if (ev.key !== 'Escape') return false;
+    const alvo = ev.target || {};
+    if (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName || '')) return false;
+    const duplo = ev.timeStamp - ultimo < 600;
+    ultimo = duplo ? -Infinity : ev.timeStamp;
+    return duplo;
+  };
+}
+
+/* ---------- núcleo: motor de animação ---------- */
+
+function aleatorio(a, b) { return a + Math.random() * (b - a); }
+function limitar(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+function elipse(ctx, x, y, rx, ry, rot, cor) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2);
+  if (cor) { ctx.fillStyle = cor; ctx.fill(); }
+}
+
+// Converte um ponto local de um segmento (virado para +x) em coordenadas da tela.
+function paraMundo(seg, lx, ly, escala) {
+  const c = Math.cos(seg.a), s = Math.sin(seg.a), fy = c < 0 ? -ly : ly;
+  return [seg.x + (lx * c - fy * s) * escala, seg.y + (lx * s + fy * c) * escala];
+}
+
+function reportar(erro) {
+  try { if (window.__animaSazonalErro) window.__animaSazonalErro(erro); } catch (_) {}
+}
+
+function animar(evento, opcoes, alvo) {
+  const cv = document.createElement('canvas');
+  const ctx = cv.getContext('2d');
+  cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = alvo
+    ? 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block'
+    : 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483646;display:block';
+  (alvo || document.documentElement).appendChild(cv);
+
+  const gaps = evento.corrente || [];
+  const mundo = {
+    ctx, largura: 0, altura: 0, escala: 1, t: 0, opcoes: opcoes || {},
+    mouse: { x: 0, y: 0, vx: 0, vy: 0, parado: true }, cadeia: [], objetos: [],
+  };
+  let vivo = true, raf = 0, ultimoTs = null, ultimoMov = -1e9;
+
+  function medir() {
+    const r = alvo ? alvo.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    mundo.largura = r.width; mundo.altura = r.height;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    mundo.escala = alvo ? limitar(r.width / 700, 0.5, 0.8) : limitar(Math.min(r.width / 1300, r.height / 800), 0.55, 1.1);
+  }
+  medir();
+  mundo.cadeia = gaps.map((_, i) => ({ x: mundo.largura / 2 - i * 40, y: mundo.altura * 0.35, a: 0, f: 1, px: 0, py: 0 }));
+
+  function posicao(e) {
+    let x = e.clientX, y = e.clientY;
+    if (alvo) {
+      const r = alvo.getBoundingClientRect();
+      x -= r.left; y -= r.top;
+      if (x < 0 || y < 0 || x > r.width || y > r.height) return null;
+    }
+    return [x, y];
+  }
+  function aoMover(e) {
+    const p = posicao(e); if (!p) return;
+    const m = mundo.mouse;
+    m.vx = p[0] - m.x; m.vy = p[1] - m.y; m.x = p[0]; m.y = p[1];
+    ultimoMov = mundo.t;
+  }
+  function aoClicar(e) {
+    const p = posicao(e); if (!p) return;
+    try { evento.aoClicar(p[0], p[1], mundo); } catch (erro) { parar(); reportar(erro); }
+  }
+  window.addEventListener('pointermove', aoMover, { passive: true });
+  if (evento.aoClicar) window.addEventListener('pointerdown', aoClicar, { passive: true });
+  window.addEventListener('resize', medir);
+
+  function passoCadeia() {
+    const c = mundo.cadeia; if (!c.length) return;
+    const W = mundo.largura, H = mundo.altura, t = mundo.t, m = mundo.mouse;
+    const tx = m.parado ? W / 2 + Math.cos(t * 0.5) * W * 0.32 : m.x;
+    const ty = m.parado ? H * 0.36 + Math.sin(t) * H * 0.13 : limitar(m.y, 30, H - 30);
+    const L = c[0];
+    L.px = L.x; L.py = L.y;
+    L.x += (tx - L.x) * 0.07; L.y += (ty - L.y) * 0.07;
+    for (let i = 0; i < c.length; i++) {
+      const p = c[i];
+      let dx, dy;
+      if (i === 0) {
+        dx = p.x - p.px; dy = p.y - p.py;
+        if (Math.hypot(dx, dy) < 0.4) { dx = p.f; dy = 0; }
+      } else {
+        const l = c[i - 1];
+        dx = p.x - l.x; dy = p.y - l.y;
+        const d = Math.hypot(dx, dy) || 1, g = gaps[i] * mundo.escala;
+        p.x = l.x + dx / d * g; p.y = l.y + dy / d * g;
+        dx = -dx; dy = -dy;
+      }
+      const cos = dx / (Math.hypot(dx, dy) || 1);
+      if (cos > 0.25) p.f = 1; else if (cos < -0.25) p.f = -1;
+      const incl = limitar(Math.atan2(dy, Math.abs(dx)), -0.6, 0.6);
+      let da = (p.f > 0 ? incl : Math.PI - incl) - p.a;
+      while (da > Math.PI) da -= 2 * Math.PI;
+      while (da < -Math.PI) da += 2 * Math.PI;
+      p.a += da * 0.18;
+    }
+  }
+
+  function desenharObjetos(frente) {
+    for (const o of mundo.objetos) if (!!o.frente === frente) o.desenhar(ctx, mundo);
+  }
+
+  function quadro(ts) {
+    if (!vivo) return;
+    try {
+      raf = window.requestAnimationFrame(quadro);
+      if (document.hidden) { ultimoTs = null; return; }
+      const dt = ultimoTs === null ? 1 / 60 : Math.min((ts - ultimoTs) / 1000, 0.05);
+      ultimoTs = ts;
+      mundo.t += dt;
+      mundo.mouse.parado = mundo.t - ultimoMov > 5;
+      ctx.clearRect(0, 0, mundo.largura, mundo.altura);
+      passoCadeia();
+      if (evento.quadro) evento.quadro(mundo);
+      mundo.objetos = mundo.objetos.filter(o => o.passo(mundo));
+      desenharObjetos(false);
+      if (evento.desenharSegmento) {
+        for (let i = mundo.cadeia.length - 1; i >= 0; i--) {
+          const s = mundo.cadeia[i];
+          ctx.save();
+          ctx.translate(s.x, s.y + Math.sin(mundo.t * 6 + i) * 2);
+          ctx.rotate(s.a);
+          if (Math.cos(s.a) < 0) ctx.scale(1, -1);
+          ctx.scale(mundo.escala, mundo.escala);
+          evento.desenharSegmento(ctx, i, mundo);
+          ctx.restore();
+        }
+      }
+      desenharObjetos(true);
+      mundo.mouse.vx *= 0.9; mundo.mouse.vy *= 0.9;
+    } catch (erro) { parar(); reportar(erro); }
+  }
+
+  function parar() {
+    if (!vivo) return;
+    vivo = false;
+    window.cancelAnimationFrame(raf);
+    window.removeEventListener('pointermove', aoMover);
+    window.removeEventListener('pointerdown', aoClicar);
+    window.removeEventListener('resize', medir);
+    if (cv.parentNode) cv.parentNode.removeChild(cv);
+  }
+
+  if (evento.iniciar) evento.iniciar(mundo);
+  raf = window.requestAnimationFrame(quadro);
+  return { parar, mundo };
+}
+
+function rodarBloco(itens) {
+  if (window.__animaSazonal) return;
+  window.__animaSazonal = true;
+  function iniciar() {
+    try {
+      if (!ambientePermite(window)) return;
+      const sessao = new Set();
+      let armazenamento = null;
+      try { armazenamento = window.localStorage; } catch (_) {}
+      if (!armazenamento) armazenamento = { getItem() { return null; }, setItem() {} };
+      const busca = (window.location && window.location.search) || '';
+      const escolha = escolherItem(itens, new Date(), busca, (id, j) => estaDispensado(id, j, armazenamento, sessao));
+      if (!escolha) return;
+      const evento = EVENTOS[escolha.item.id];
+      if (!evento) return;
+      const inst = animar(evento, Object.assign({}, evento.opcoes, escolha.item.opcoes));
+      const detector = criarDetectorEsc();
+      const aoTeclar = e => {
+        if (!detector(e)) return;
+        dispensar(escolha.item.id, escolha.janela, armazenamento, sessao);
+        inst.parar();
+        window.removeEventListener('keydown', aoTeclar);
+      };
+      window.addEventListener('keydown', aoTeclar);
+    } catch (erro) { reportar(erro); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar, { once: true });
+  else iniciar();
+}
+
+/* ---------- Natal: trenó com renas e rastro de estrelas ---------- */
+
+registrar({
+  id: 'natal',
+  nome: 'Natal',
+  cor: '#d62839',
+  descricao: 'Trenó com renas e rastro de estrelas',
+  quando: { de: '01/12', ate: '25/12' },
+  opcoes: { presentes: false },
+  corrente: [0, 58, 58, 82], // 3 renas + trenó
+
+  iniciar(mundo) {
+    // Rédeas: do trenó até o peito de cada rena, atrás de tudo.
+    mundo.objetos.push({
+      passo: () => true,
+      desenhar(ctx, m) {
+        const c = m.cadeia, n = c.length - 1, e = m.escala, bob = i => Math.sin(m.t * 6 + i) * 2;
+        const [hx, hy0] = paraMundo(c[n], 17, -22, e), hy = hy0 + bob(n);
+        ctx.strokeStyle = 'rgba(255,209,102,.8)';
+        ctx.lineWidth = 1.3;
+        for (let i = 0; i < n; i++) {
+          const [cx, cy0] = paraMundo(c[i], 14, -4, e), cy = cy0 + bob(i);
+          ctx.beginPath();
+          ctx.moveTo(hx, hy);
+          ctx.quadraticCurveTo((hx + cx) / 2, (hy + cy) / 2 + 10 * e, cx, cy);
+          ctx.stroke();
+        }
+      },
+    });
+  },
+
+  quadro(mundo) {
+    const treno = mundo.cadeia[mundo.cadeia.length - 1];
+    const [ex, ey] = paraMundo(treno, -44, 8, mundo.escala);
+    for (let k = 0; k < 2; k++) mundo.objetos.push(estrelinha(ex + aleatorio(-4, 4), ey + aleatorio(-4, 4)));
+  },
+
+  desenharSegmento(ctx, i, mundo) {
+    if (i === mundo.cadeia.length - 1) desenharTreno(ctx);
+    else desenharRena(ctx, i, mundo.t);
+  },
+
+  aoClicar(x, y, mundo) {
+    if (!mundo.opcoes.presentes) return;
+    const c = mundo.cadeia, treno = c[c.length - 1];
+    const [gx, gy] = paraMundo(treno, -27, -24, mundo.escala);
+    mundo.objetos.push(presente(gx, gy, (c[0].x - c[0].px) * 0.6, mundo));
+  },
+});
+
+function estrelinha(x, y) {
+  return {
+    x, y, vx: aleatorio(-0.6, 0.6), vy: aleatorio(-0.2, 0.8), vida: 1, tam: aleatorio(1, 3),
+    cor: Math.random() < 0.6 ? '245,180,0' : '90,160,230',
+    passo() { this.x += this.vx; this.y += this.vy; this.vida -= 0.016; return this.vida > 0; },
+    desenhar(ctx, m) {
+      ctx.save();
+      ctx.fillStyle = `rgba(${this.cor},${this.vida})`;
+      if (this.tam > 2.4) {
+        ctx.translate(this.x, this.y);
+        ctx.rotate(m.t * 2);
+        ctx.fillRect(-this.tam * 1.5, -0.6, this.tam * 3, 1.2);
+        ctx.fillRect(-0.6, -this.tam * 1.5, 1.2, this.tam * 3);
+      } else {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.tam, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    },
+  };
+}
+
+const CORES_NATAL = ['#d62839', '#2f9e5a', '#4cc9f0', '#c77dff', '#ffd166'];
+const corNatal = () => CORES_NATAL[Math.floor(Math.random() * CORES_NATAL.length)];
+
+function presente(x, y, vx, mundo) {
+  const s = aleatorio(16, 24) * mundo.escala;
+  const cor = corNatal(), fita = corNatal();
+  return {
+    x, y, vx, vy: -2, rot: 0, vr: aleatorio(-0.15, 0.15), quiques: 0, parado: 0,
+    passo(m) {
+      const chao = m.altura - 12;
+      if (this.parado) return ++this.parado < 600;
+      this.vy += 0.35; this.x += this.vx; this.y += this.vy; this.vx *= 0.99; this.rot += this.vr;
+      if (this.y > chao - s / 2) {
+        this.y = chao - s / 2; this.vy *= -0.42; this.vx *= 0.6; this.vr *= 0.5; this.quiques++;
+        if (this.quiques === 1) for (let i = 0; i < 46; i++) m.objetos.push(confete(this.x, this.y, i));
+        if (this.quiques >= 3 || Math.abs(this.vy) < 1) { this.parado = 1; this.rot = 0; }
+      }
+      return true;
+    },
+    desenhar(ctx) {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rot);
+      if (this.parado > 480) ctx.globalAlpha = Math.max(0, (600 - this.parado) / 120);
+      ctx.fillStyle = cor; ctx.fillRect(-s / 2, -s / 2, s, s);
+      ctx.fillStyle = fita === cor ? '#ffd166' : fita;
+      ctx.fillRect(-s * 0.1, -s / 2, s * 0.2, s);
+      ctx.fillRect(-s / 2, -s * 0.1, s, s * 0.2);
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.18, -s / 2 - 3, s * 0.2, s * 0.12, 0.5, 0, Math.PI * 2);
+      ctx.ellipse(s * 0.18, -s / 2 - 3, s * 0.2, s * 0.12, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    },
+  };
+}
+
+function confete(x, y, i) {
+  return {
+    x, y, vx: aleatorio(-5, 5), vy: aleatorio(-9, -3), r: aleatorio(0, 6), vr: aleatorio(-0.3, 0.3),
+    vida: 1, cor: CORES_NATAL[i % CORES_NATAL.length], frente: true,
+    passo() { this.vy += 0.22; this.vx *= 0.98; this.x += this.vx; this.y += this.vy; this.r += this.vr; this.vida -= 0.01; return this.vida > 0; },
+    desenhar(ctx) {
+      ctx.save();
+      ctx.translate(this.x, this.y); ctx.rotate(this.r);
+      ctx.globalAlpha = Math.max(this.vida, 0); ctx.fillStyle = this.cor;
+      ctx.fillRect(-4, -2, 8, 4);
+      ctx.restore();
+    },
+  };
+}
+
+function desenharRena(ctx, i, t) {
+  const g = t * 13 + i * 1.4;
+  ctx.strokeStyle = '#5a3a1c'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+  for (const [lx, ph] of [[-15, 0], [-9, Math.PI], [11, Math.PI * 0.5], [17, Math.PI * 1.5]]) {
+    const s = Math.sin(g + ph);
+    ctx.beginPath(); ctx.moveTo(lx, 5); ctx.lineTo(lx + s * 8, 16); ctx.lineTo(lx + s * 11, 23); ctx.stroke();
+  }
+  elipse(ctx, -22, -5, 4.5, 3.5, 0, '#f4f8ff');
+  elipse(ctx, 0, 0, 22, 11, 0, '#9a6634');
+  elipse(ctx, 3, 4, 14, 5, 0, '#c99a64');
+  ctx.strokeStyle = '#9a6634'; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(13, -3); ctx.lineTo(23, -15); ctx.stroke();
+  ctx.strokeStyle = '#e8d3a8'; ctx.lineWidth = 2.2; ctx.beginPath();
+  ctx.moveTo(23, -22); ctx.lineTo(18, -38); ctx.moveTo(20, -31); ctx.lineTo(12, -36); ctx.moveTo(19, -35); ctx.lineTo(22, -42);
+  ctx.moveTo(27, -23); ctx.lineTo(30, -38); ctx.moveTo(29, -32); ctx.lineTo(37, -36);
+  ctx.stroke();
+  elipse(ctx, 28, -18, 10, 6.5, -0.15, '#a8703a');
+  elipse(ctx, 21, -24, 4.5, 2, -0.7, '#7a4f26');
+  ctx.fillStyle = '#120a04'; ctx.beginPath(); ctx.arc(28, -20, 1.7, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#d62839'; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(11, -9); ctx.lineTo(17, 3); ctx.stroke();
+  ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(15, 0, 2.6, 0, Math.PI * 2); ctx.fill();
+  if (i === 0) { // Rudolph
+    ctx.fillStyle = `rgba(255,60,60,${0.35 + Math.sin(t * 5) * 0.15})`;
+    ctx.beginPath(); ctx.arc(37.5, -17, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff2b2b'; ctx.beginPath(); ctx.arc(37.5, -17, 3.8, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.fillStyle = '#2b1a0e'; ctx.beginPath(); ctx.arc(37, -17, 2.6, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function desenharTreno(ctx) {
+  // saco de presentes
+  elipse(ctx, -27, -24, 15, 17, -0.2, '#2f6b3a');
+  ctx.fillStyle = '#ffd166'; ctx.fillRect(-31, -41, 8, 4);
+  // Papai Noel
+  elipse(ctx, -6, -21, 14, 16, 0, '#d62839');
+  ctx.fillStyle = '#f4f8ff'; ctx.fillRect(-9, -36, 6, 22);
+  ctx.fillStyle = '#f2c7a5'; ctx.beginPath(); ctx.arc(-2, -42, 8, 0, Math.PI * 2); ctx.fill();
+  elipse(ctx, 1, -35, 8, 8, 0, '#f4f8ff');
+  ctx.fillStyle = '#d62839'; ctx.beginPath();
+  ctx.moveTo(-10, -46); ctx.lineTo(7, -46); ctx.quadraticCurveTo(-4, -62, -17, -58); ctx.closePath(); ctx.fill();
+  elipse(ctx, -1.5, -46, 9.5, 3.2, 0, '#f4f8ff');
+  ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.arc(-17, -58, 3.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#120a04'; ctx.beginPath(); ctx.arc(1, -43, 1.3, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#d62839'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(15, -22); ctx.stroke();
+  ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.arc(17, -22, 3.6, 0, Math.PI * 2); ctx.fill();
+  // trenó
+  const gr = ctx.createLinearGradient(0, -30, 0, 6);
+  gr.addColorStop(0, '#ff4b5c'); gr.addColorStop(1, '#9c1424');
+  ctx.fillStyle = gr; ctx.beginPath();
+  ctx.moveTo(-44, -32); ctx.quadraticCurveTo(-48, 2, -28, 4); ctx.lineTo(22, 4);
+  ctx.quadraticCurveTo(36, 4, 35, -9); ctx.quadraticCurveTo(34, -17, 26, -14);
+  ctx.lineTo(14, -10); ctx.lineTo(-32, -10); ctx.lineTo(-34, -32); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.lineWidth = 3; ctx.beginPath();
+  ctx.moveTo(-28, 4); ctx.lineTo(-28, 14); ctx.moveTo(16, 4); ctx.lineTo(16, 14);
+  ctx.moveTo(-42, 14); ctx.lineTo(32, 14); ctx.quadraticCurveTo(46, 14, 44, 3); ctx.quadraticCurveTo(42, -3, 37, 1);
+  ctx.stroke();
+}
+
+return { janelas, janelaAtiva, animar, EVENTOS };
+})();
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const fmt = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+let ano = hoje.getFullYear(), sel = DADOS[0], previa = null;
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const noDia = (d, a) => DADOS.find(e => [...janelas(e.quando, a - 1), ...janelas(e.quando, a)].some(([i, f]) => d >= i && d <= f));
+
+function status(e) {
+  const ativa = janelaAtiva(e.quando, hoje);
+  if (ativa) return { texto: `Ativa agora · até ${fmt(ativa[1])}`, on: true, dias: 0 };
+  const prox = [...janelas(e.quando, hoje.getFullYear()), ...janelas(e.quando, hoje.getFullYear() + 1)].find(j => j[0] > hoje);
+  if (!prox) return { texto: 'Sem data', on: false, dias: 1e9 };
+  const n = Math.round((prox[0] - hoje) / 864e5);
+  return { texto: n === 1 ? 'Começa amanhã' : `Começa em ${n} dias`, on: false, dias: n };
+}
+const textoJanela = e => janelas(e.quando, ano).map(([a, b]) => (+a === +b ? fmt(a) : `${fmt(a)} a ${fmt(b)}`)).join(' e ') + (e.quando.regra ? ' (data móvel)' : '');
+const comScript = js => `<script>\n${js}<\/script>\n`;
+
+function desenharCalendario() {
+  $('ano').textContent = ano;
+  $('meses').innerHTML = MESES.map((nome, m) => {
+    const ini = new Date(ano, m, 1).getDay(), dias = new Date(ano, m + 1, 0).getDate();
+    let cel = 'DSTQQSS'.split('').map(w => `<span class="w">${w}</span>`).join('') + '<span></span>'.repeat(ini);
+    for (let d = 1; d <= dias; d++) {
+      const dt = new Date(ano, m, d), e = noDia(dt, ano), td = +dt === +hoje;
+      cel += `<span class="${e ? 'on' : ''}${td ? ' td' : ''}"${e ? ` style="background:${esc(e.cor)}" title="${esc(e.nome)}"` : ''}>${d}</span>`;
+    }
+    const doMes = DADOS.filter(e => janelas(e.quando, ano).some(([i]) => i.getMonth() === m));
+    const chips = doMes.map(e => `<button class="ev${sel === e ? ' sel' : ''}" data-id="${esc(e.id)}" type="button"><i style="background:${esc(e.cor)}"></i>${esc(e.nome)}</button>`).join('');
+    return `<div class="m"><h3>${nome}</h3><div class="g">${cel}</div>${chips ? `<div class="evs">${chips}</div>` : ''}</div>`;
+  }).join('');
+}
+
+function escolher(e) {
+  sel = e;
+  const s = status(e);
+  $('pNome').textContent = e.nome;
+  $('pStatus').textContent = s.texto;
+  $('pStatus').style.background = s.on ? '#1f9d6b' : e.cor;
+  $('pDesc').textContent = e.descricao;
+  $('pJanela').textContent = textoJanela(e);
+  $('pKb').textContent = `${e.kb} KB`;
+  $('pTeste').textContent = `?anima=${e.id}`;
+  $('pCodigo').textContent = comScript(e.js);
+  if (previa) previa.parar();
+  previa = null;
+  const caixa = $('previa');
+  caixa.querySelector('.off')?.remove();
+  if (quieto) caixa.insertAdjacentHTML('beforeend', '<div class="off">Prévia desligada: seu sistema pede menos movimento.</div>');
+  else previa = animar(EVENTOS[e.id], Object.assign({}, e.opcoes), caixa);
+  if (location.hash.slice(1) !== e.id) history.replaceState(null, '', '#' + e.id);
+  desenharCalendario();
+}
+
+async function copiar(texto, botao) {
+  const antes = botao.innerHTML;
+  try { await navigator.clipboard.writeText(texto); botao.textContent = 'Copiado!'; }
+  catch (_) {
+    const r = document.createRange(); r.selectNodeContents($('pCodigo'));
+    getSelection().removeAllRanges(); getSelection().addRange(r);
+    botao.textContent = 'Selecionado: Ctrl+C';
+  }
+  setTimeout(() => { botao.innerHTML = antes; }, 1600);
+}
+
+$('meses').addEventListener('click', ev => {
+  const b = ev.target.closest('.ev'); if (!b) return;
+  escolher(DADOS.find(e => e.id === b.dataset.id));
+  if (innerWidth < 1000) $('painel').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
+});
+$('prev').addEventListener('click', () => { ano--; escolher(sel); });
+$('next').addEventListener('click', () => { ano++; escolher(sel); });
+$('copiarScript').addEventListener('click', e => copiar(comScript(sel.js), e.currentTarget));
+$('copiarJs').addEventListener('click', e => copiar(sel.js, e.currentTarget));
+$('todasScript').addEventListener('click', e => copiar(comScript(TODAS.js), e.currentTarget));
+$('todasJs').addEventListener('click', e => copiar(TODAS.js, e.currentTarget));
+$('todasKb').textContent = `· ${TODAS.kb} KB`;
+addEventListener('hashchange', () => { const e = DADOS.find(d => d.id === location.hash.slice(1)); if (e && e !== sel) escolher(e); });
+
+const ativa = DADOS.find(e => status(e).on);
+const proxima = DADOS.slice().sort((a, b) => status(a).dias - status(b).dias)[0];
+const destaque = ativa || proxima;
+$('agora').innerHTML = `<i></i>Agora: ${esc(destaque.nome)} ${ativa ? 'está ativa' : 'é a próxima'}`;
+escolher(DADOS.find(e => e.id === location.hash.slice(1)) || destaque);
+})();
+</script>
+</body>
+</html>

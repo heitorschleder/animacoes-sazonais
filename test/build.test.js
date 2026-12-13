@@ -60,3 +60,13 @@ test('literal() gera objeto JS legível', () => {
   assert.equal(build.literal({}), '{}');
   assert.equal(build.literal({ 'ano-novo': 'sempre' }), "{ 'ano-novo': 'sempre' }");
 });
+
+test('galeria: index.html gerado com os blocos e scripts válidos', () => {
+  const html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
+  for (const id of ESPERADOS) assert.ok(html.includes(`"id":"${id}"`), id);
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  assert.ok(scripts.length >= 1);
+  for (const s of scripts) new vm.Script(s);
+  // Um </script> prematuro cortaria o script e ele não compilaria; o último script tem que conter o fim da galeria.
+  assert.ok(scripts.at(-1).includes("escolher(DADOS.find(e => e.id === location.hash.slice(1)) || destaque)"));
+});

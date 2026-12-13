@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animações sazonais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8f0fa);--mute:light-dark(#5b6b80,#9fb0c6);--line:light-dark(#e3e9f1,#1f3049);--card:light-dark(#f6f9fc,#112036);--sky:#4fb3e8;--acc:#ff7a1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+button{font:600 15px Inter,sans-serif;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px}
+button:focus-visible,.ev:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--sky);color:#10223a}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:end;justify-content:space-between;padding-block:28px}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top p{margin:8px 0 0;max-width:60ch}
+.now{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{background:#10223a;color:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}
+.pill i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:8px}
+.all{background:#fff;color:#10223a}
+.all small{font-weight:500;color:#5b6b80}
+main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;padding-block:28px}
+@media(max-width:1000px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+.yr{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.yr h2{font-size:28px;min-width:3.2em;text-align:center}
+.yr button{background:var(--card);color:var(--ink);border:1px solid var(--line);width:44px;padding:0}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px}
+.m{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.m h3{font-size:17px;margin-bottom:8px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:12px;text-align:center}
+.g span{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;color:var(--mute)}
+.g .w{font-weight:600;font-size:11px;aspect-ratio:auto;padding-bottom:2px}
+.g .on{color:#fff;font-weight:600}
+.g .td{outline:2px solid var(--ink);outline-offset:-1px;color:var(--ink);font-weight:700}
+.evs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ev{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:36px;padding:0 12px;font-size:14px;font-weight:500}
+.ev i{width:10px;height:10px;border-radius:50%;flex:none}
+.ev.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+aside{position:sticky;top:16px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+@media(max-width:1000px){aside{position:static}}
+.ph{padding:18px 18px 12px}
+.ph h2{font-size:32px}
+.st{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;color:#fff}
+.ph p{margin:10px 0 0;color:var(--mute)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 0;font-size:14px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.pv{position:relative;height:220px;background:#fff;border-block:1px solid var(--line);overflow:hidden;cursor:crosshair}
+.pv small{position:absolute;left:12px;bottom:8px;font-size:13px;color:#5b6b80;pointer-events:none}
+.pv .off{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#5b6b80;font-size:14px}
+.code{padding:14px 18px 18px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.cp{background:var(--acc);color:#fff}
+.cp2{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+pre{margin:0;background:#0b1726;color:#cfe3f7;border-radius:10px;padding:12px;font-size:12.5px;line-height:1.5;overflow:auto;max-height:260px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+footer{border-top:1px solid var(--line)}
+footer .wrap{padding-block:18px;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.top .wrap{padding-block:20px}.now{width:100%}.all{width:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><h1>Animações sazonais</h1><p>Escolha a data, copie o bloco e cole no sistema. Cada bloco aparece sozinho na data e some depois, todo ano.</p></div>
+  <div class="now"><span class="pill" id="agora"></span>
+    <button class="all" id="todasScript" type="button">Copiar todas.js com &lt;script&gt; <small id="todasKb"></small></button>
+    <button class="all" id="todasJs" type="button">Só o JS</button></div>
+</div></header>
+
+<main class="wrap">
+  <section>
+    <div class="yr"><button id="prev" type="button" aria-label="Ano anterior">‹</button><h2 id="ano"></h2><button id="next" type="button" aria-label="Próximo ano">›</button></div>
+    <div class="months" id="meses"></div>
+  </section>
+  <aside id="painel">
+    <div class="ph"><h2 id="pNome"></h2><span class="st" id="pStatus"></span><p id="pDesc"></p>
+      <dl><dt>Aparece</dt><dd id="pJanela"></dd><dt>Tamanho</dt><dd id="pKb"></dd><dt>Testar</dt><dd id="pTeste"></dd></dl></div>
+    <div class="pv" id="previa"><small>Mexa o mouse aqui</small></div>
+    <div class="code">
+      <div class="btns"><button class="cp" id="copiarScript" type="button">Copiar com &lt;script&gt;</button><button class="cp2" id="copiarJs" type="button">Copiar só o JS</button></div>
+      <pre id="pCodigo"></pre>
+      <p class="note">Se o sistema bloqueia scripts no HTML (CSP), cole a versão só JS num arquivo .js que ele já carrega. Para mudar as datas, edite o QUANDO no topo do bloco. Esc duas vezes dispensa até o ano que vem.</p>
+    </div>
+  </aside>
+</main>
+<footer><div class="wrap">Sem dependências, sem chamadas de rede, nunca bloqueia cliques. Some no celular e para quem pede menos movimento.</div></footer>
+
+<script>
+(() => {
+/*DADOS*/
+
+/*RUNTIME*/
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const fmt = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+let ano = hoje.getFullYear(), sel = DADOS[0], previa = null;
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const noDia = (d, a) => DADOS.find(e => [...janelas(e.quando, a - 1), ...janelas(e.quando, a)].some(([i, f]) => d >= i && d <= f));
+
+function status(e) {
+  const ativa = janelaAtiva(e.quando, hoje);
+  if (ativa) return { texto: `Ativa agora · até ${fmt(ativa[1])}`, on: true, dias: 0 };
+  const prox = [...janelas(e.quando, hoje.getFullYear()), ...janelas(e.quando, hoje.getFullYear() + 1)].find(j => j[0] > hoje);
+  if (!prox) return { texto: 'Sem data', on: false, dias: 1e9 };
+  const n = Math.round((prox[0] - hoje) / 864e5);
+  return { texto: n === 1 ? 'Começa amanhã' : `Começa em ${n} dias`, on: false, dias: n };
+}
+const textoJanela = e => janelas(e.quando, ano).map(([a, b]) => (+a === +b ? fmt(a) : `${fmt(a)} a ${fmt(b)}`)).join(' e ') + (e.quando.regra ? ' (data móvel)' : '');
+const comScript = js => `<script>\n${js}<\/script>\n`;
+
+function desenharCalendario() {
+  $('ano').textContent = ano;
+  $('meses').innerHTML = MESES.map((nome, m) => {
+    const ini = new Date(ano, m, 1).getDay(), dias = new Date(ano, m + 1, 0).getDate();
+    let cel = 'DSTQQSS'.split('').map(w => `<span class="w">${w}</span>`).join('') + '<span></span>'.repeat(ini);
+    for (let d = 1; d <= dias; d++) {
+      const dt = new Date(ano, m, d), e = noDia(dt, ano), td = +dt === +hoje;
+      cel += `<span class="${e ? 'on' : ''}${td ? ' td' : ''}"${e ? ` style="background:${esc(e.cor)}" title="${esc(e.nome)}"` : ''}>${d}</span>`;
+    }
+    const doMes = DADOS.filter(e => janelas(e.quando, ano).some(([i]) => i.getMonth() === m));
+    const chips = doMes.map(e => `<button class="ev${sel === e ? ' sel' : ''}" data-id="${esc(e.id)}" type="button"><i style="background:${esc(e.cor)}"></i>${esc(e.nome)}</button>`).join('');
+    return `<div class="m"><h3>${nome}</h3><div class="g">${cel}</div>${chips ? `<div class="evs">${chips}</div>` : ''}</div>`;
+  }).join('');
+}
+
+function escolher(e) {
+  sel = e;
+  const s = status(e);
+  $('pNome').textContent = e.nome;
+  $('pStatus').textContent = s.texto;
+  $('pStatus').style.background = s.on ? '#1f9d6b' : e.cor;
+  $('pDesc').textContent = e.descricao;
+  $('pJanela').textContent = textoJanela(e);
+  $('pKb').textContent = `${e.kb} KB`;
+  $('pTeste').textContent = `?anima=${e.id}`;
+  $('pCodigo').textContent = comScript(e.js);
+  if (previa) previa.parar();
+  previa = null;
+  const caixa = $('previa');
+  caixa.querySelector('.off')?.remove();
+  if (quieto) caixa.insertAdjacentHTML('beforeend', '<div class="off">Prévia desligada: seu sistema pede menos movimento.</div>');
+  else previa = animar(EVENTOS[e.id], Object.assign({}, e.opcoes), caixa);
+  if (location.hash.slice(1) !== e.id) history.replaceState(null, '', '#' + e.id);
+  desenharCalendario();
+}
+
+async function copiar(texto, botao) {
+  const antes = botao.innerHTML;
+  try { await navigator.clipboard.writeText(texto); botao.textContent = 'Copiado!'; }
+  catch (_) {
+    const r = document.createRange(); r.selectNodeContents($('pCodigo'));
+    getSelection().removeAllRanges(); getSelection().addRange(r);
+    botao.textContent = 'Selecionado: Ctrl+C';
+  }
+  setTimeout(() => { botao.innerHTML = antes; }, 1600);
+}
+
+$('meses').addEventListener('click', ev => {
+  const b = ev.target.closest('.ev'); if (!b) return;
+  escolher(DADOS.find(e => e.id === b.dataset.id));
+  if (innerWidth < 1000) $('painel').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
+});
+$('prev').addEventListener('click', () => { ano--; escolher(sel); });
+$('next').addEventListener('click', () => { ano++; escolher(sel); });
+$('copiarScript').addEventListener('click', e => copiar(comScript(sel.js), e.currentTarget));
+$('copiarJs').addEventListener('click', e => copiar(sel.js, e.currentTarget));
+$('todasScript').addEventListener('click', e => copiar(comScript(TODAS.js), e.currentTarget));
+$('todasJs').addEventListener('click', e => copiar(TODAS.js, e.currentTarget));
+$('todasKb').textContent = `· ${TODAS.kb} KB`;
+addEventListener('hashchange', () => { const e = DADOS.find(d => d.id === location.hash.slice(1)); if (e && e !== sel) escolher(e); });
+
+const ativa = DADOS.find(e => status(e).on);
+const proxima = DADOS.slice().sort((a, b) => status(a).dias - status(b).dias)[0];
+const destaque = ativa || proxima;
+$('agora').innerHTML = `<i></i>Agora: ${esc(destaque.nome)} ${ativa ? 'está ativa' : 'é a próxima'}`;
+escolher(DADOS.find(e => e.id === location.hash.slice(1)) || destaque);
+})();
+</script>
+</body>
+</html>
