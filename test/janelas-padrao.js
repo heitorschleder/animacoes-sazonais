@@ -11,5 +11,7 @@ const JANELAS_PADRAO = [
   ['pais', { regra: 'pais', diasAntes: 6, diasDepois: 0 }, D(2026, 8, 3), D(2026, 8, 9)],
   ['programador', { regra: 'programador', diasAntes: 0, diasDepois: 0 }, D(2026, 9, 13), D(2026, 9, 13)],
   ['criancas', { de: '06/10', ate: '12/10' }, D(2026, 10, 6), D(2026, 10, 12)],
+  ['halloween', { de: '27/10', ate: '31/10' }, D(2026, 10, 27), D(2026, 10, 31)],
+  ['black-friday', { regra: 'black-friday', diasAntes: 4, diasDepois: 0 }, D(2026, 11, 23), D(2026, 11, 27)],
 ];
 module.exports = { JANELAS_PADRAO };

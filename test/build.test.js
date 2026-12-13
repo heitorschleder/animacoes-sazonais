@@ -11,7 +11,7 @@ build.construir({ silencioso: true });
 const dist = id => fs.readFileSync(path.join(raiz, 'dist', id + '.js'), 'utf8');
 
 // Cresce a cada task de eventos.
-const ESPERADOS = ['natal', 'ano-novo', 'carnaval', '1-abril', 'pascoa', 'maes', 'junina', 'pais', 'programador', 'criancas'];
+const ESPERADOS = ['natal', 'ano-novo', 'carnaval', '1-abril', 'pascoa', 'maes', 'junina', 'pais', 'programador', 'criancas', 'halloween', 'black-friday'];
 
 for (const id of ESPERADOS) {
   test(`${id}: compila como script`, () => { new vm.Script(dist(id)); });
@@ -87,4 +87,8 @@ test('programador: com pegarBugs ligado, clicar num bug não quebra', () => {
   for (let x = 0; x < 1200; x += 40) for (let y = 0; y < 800; y += 40) j.dispararJanela('pointerdown', { clientX: x, clientY: y });
   j.rodarQuadros(300);
   assert.deepEqual(j.erros, []);
+});
+
+test('build gera os 12 eventos do calendário, na ordem', () => {
+  assert.deepEqual(build.lerEventos().map(e => e.id), build.ORDEM);
 });
