@@ -1,0 +1,8 @@
+{
+  "name": "animacoes-sazonais",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/",
+    "build": "node build.js"
+  }
+}
