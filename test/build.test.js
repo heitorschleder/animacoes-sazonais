@@ -1,0 +1,62 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { raiz } = require('./carregar');
+const { criarJanelaFalsa } = require('./falsos');
+const build = require('../build.js');
+
+build.construir({ silencioso: true });
+const dist = id => fs.readFileSync(path.join(raiz, 'dist', id + '.js'), 'utf8');
+
+// Cresce a cada task de eventos.
+const ESPERADOS = ['natal'];
+
+for (const id of ESPERADOS) {
+  test(`${id}: compila como script`, () => { new vm.Script(dist(id)); });
+
+  test(`${id}: roda 30 quadros com ?anima=${id} sem erro`, () => {
+    const j = criarJanelaFalsa({ busca: '?anima=' + id });
+    j.executar(dist(id));
+    j.dispararJanela('pointermove', { clientX: 300, clientY: 200 });
+    j.rodarQuadros(30);
+    j.dispararJanela('pointerdown', { clientX: 320, clientY: 210 });
+    j.rodarQuadros(60);
+    assert.deepEqual(j.erros, []);
+    assert.equal(j.canvases().length, 1);
+    assert.deepEqual(j.chavesNovas(), ['__animaSazonal']);
+  });
+}
+
+test('natal: cabeçalho e QUANDO editável', () => {
+  const t = dist('natal');
+  assert.ok(t.startsWith('/* Natal · '), t.slice(0, 40));
+  assert.ok(t.includes("const QUANDO = { de: '01/12', ate: '25/12' };"));
+  assert.ok(t.includes('const OPCOES = { presentes: false };'));
+});
+
+test('natal: com presentes ligados, clicar não quebra', () => {
+  const j = criarJanelaFalsa({ busca: '?anima=natal' });
+  j.executar(dist('natal').replace('presentes: false', 'presentes: true'));
+  j.rodarQuadros(10);
+  for (let k = 0; k < 5; k++) j.dispararJanela('pointerdown', { clientX: 100 * k, clientY: 100 });
+  j.rodarQuadros(400);
+  assert.deepEqual(j.erros, []);
+});
+
+test('todas.js escolhe o Natal em 10/12 e nada em 10/07', () => {
+  const dez = criarJanelaFalsa({ agora: new Date(2026, 11, 10) });
+  dez.executar(dist('todas'));
+  assert.equal(dez.canvases().length, 1);
+  const jul = criarJanelaFalsa({ agora: new Date(2026, 6, 10, 12) });
+  jul.executar(dist('todas'));
+  assert.equal(jul.canvases().length, ESPERADOS.includes('junina') ? 1 : 0);
+});
+
+test('literal() gera objeto JS legível', () => {
+  assert.equal(build.literal({ de: '01/12', ate: '25/12' }), "{ de: '01/12', ate: '25/12' }");
+  assert.equal(build.literal({ regra: 'pascoa', diasAntes: 3, diasDepois: 0 }), "{ regra: 'pascoa', diasAntes: 3, diasDepois: 0 }");
+  assert.equal(build.literal({}), '{}');
+  assert.equal(build.literal({ 'ano-novo': 'sempre' }), "{ 'ano-novo': 'sempre' }");
+});
