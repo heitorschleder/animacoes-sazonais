@@ -8,5 +8,8 @@ const JANELAS_PADRAO = [
   ['pascoa', { regra: 'pascoa', diasAntes: 3, diasDepois: 0 }, D(2026, 4, 2), D(2026, 4, 5)],
   ['maes', { regra: 'maes', diasAntes: 6, diasDepois: 0 }, D(2026, 5, 4), D(2026, 5, 10)],
   ['junina', { de: '01/06', ate: '30/06' }, D(2026, 6, 1), D(2026, 6, 30)],
+  ['pais', { regra: 'pais', diasAntes: 6, diasDepois: 0 }, D(2026, 8, 3), D(2026, 8, 9)],
+  ['programador', { regra: 'programador', diasAntes: 0, diasDepois: 0 }, D(2026, 9, 13), D(2026, 9, 13)],
+  ['criancas', { de: '06/10', ate: '12/10' }, D(2026, 10, 6), D(2026, 10, 12)],
 ];
 module.exports = { JANELAS_PADRAO };

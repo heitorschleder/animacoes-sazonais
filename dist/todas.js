@@ -9,9 +9,13 @@
     'pascoa': { regra: 'pascoa', diasAntes: 3, diasDepois: 0 },
     'maes': { regra: 'maes', diasAntes: 6, diasDepois: 0 },
     'junina': { de: '01/06', ate: '30/06' },
+    'pais': { regra: 'pais', diasAntes: 6, diasDepois: 0 },
+    'programador': { regra: 'programador', diasAntes: 0, diasDepois: 0 },
+    'criancas': { de: '06/10', ate: '12/10' },
     'natal': { de: '01/12', ate: '25/12' },
   };
   const OPCOES = {
+    'programador': { pegarBugs: false },
     'natal': { presentes: false },
   };
   try {
@@ -760,6 +764,208 @@
       ctx.fillStyle = '#e85d04';
       ctx.beginPath(); ctx.moveTo(-2, A + 3); ctx.quadraticCurveTo(0, A + 3 + ch, 2, A + 3); ctx.fill();
       ctx.restore();
+    }
+
+    /* ---------- Dia dos Pais: gravata voando com bigode ---------- */
+
+    registrar({
+      id: 'pais',
+      nome: 'Dia dos Pais',
+      cor: '#2f7fc1',
+      descricao: 'Uma gravata voando com bigode, deixando estrelinhas azuis',
+      quando: { regra: 'pais', diasAntes: 6, diasDepois: 0 },
+      opcoes: {},
+      corrente: [0],
+
+      quadro(mundo) {
+        const [x, y] = paraMundo(mundo.cadeia[0], -34, 0, mundo.escala);
+        if (Math.random() < 0.5) mundo.objetos.push(paisEstrela(x + aleatorio(-4, 4), y + aleatorio(-4, 4)));
+      },
+
+      desenharSegmento(ctx, i, mundo) { paisGravata(ctx, mundo.t); },
+    });
+
+    function paisEstrela(x, y) {
+      return {
+        x, y, vx: aleatorio(-0.5, 0.5), vy: aleatorio(-0.2, 0.6), vida: 1, tam: aleatorio(2, 4),
+        cor: Math.random() < 0.6 ? '#2f7fc1' : '#7fb3e6',
+        passo() { this.x += this.vx; this.y += this.vy; this.vida -= 0.018; return this.vida > 0; },
+        desenhar(ctx, m) {
+          ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(m.t * 2);
+          ctx.globalAlpha = Math.max(this.vida, 0); ctx.fillStyle = this.cor;
+          ctx.beginPath();
+          for (let k = 0; k < 10; k++) { const r = k % 2 ? this.tam * 0.45 : this.tam, a = k * Math.PI / 5; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+          ctx.fill();
+          ctx.restore();
+        },
+      };
+    }
+
+    function paisGravata(ctx, t) {
+      // lâmina da gravata ondulando para trás
+      const onda = k => Math.sin(t * 9 - k * 0.12) * (k * 0.12);
+      ctx.fillStyle = '#2f7fc1';
+      ctx.beginPath();
+      ctx.moveTo(8, -5);
+      for (let k = 0; k <= 40; k += 5) ctx.lineTo(4 - k, -5 - k * 0.12 + onda(k));
+      ctx.lineTo(-42, onda(46));
+      for (let k = 40; k >= 0; k -= 5) ctx.lineTo(4 - k, 5 + k * 0.12 + onda(k));
+      ctx.lineTo(8, 5);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#1d5a91'; ctx.lineWidth = 1.2; ctx.stroke();
+      // listras
+      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2;
+      for (let k = 6; k <= 36; k += 10) {
+        ctx.beginPath(); ctx.moveTo(4 - k, -6 - k * 0.12 + onda(k)); ctx.lineTo(-2 - k, 6 + k * 0.12 + onda(k + 6)); ctx.stroke();
+      }
+      // nó
+      ctx.fillStyle = '#1d5a91';
+      ctx.beginPath(); ctx.moveTo(8, -7); ctx.lineTo(18, -5); ctx.lineTo(18, 5); ctx.lineTo(8, 7); ctx.closePath(); ctx.fill();
+      // bigode
+      ctx.fillStyle = '#3b2a20';
+      for (const lado of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(24, 0);
+        ctx.bezierCurveTo(26, lado * 4, 30, lado * 13, 24, lado * 15);
+        ctx.bezierCurveTo(28, lado * 11, 24, lado * 6, 20, lado * 5);
+        ctx.closePath(); ctx.fill();
+      }
+      elipse(ctx, 23, 0, 3.5, 6, 0, '#3b2a20');
+    }
+
+    /* ---------- Dia do Programador: bugs fugindo do cursor ---------- */
+
+    registrar({
+      id: 'programador',
+      nome: 'Dia do Programador',
+      cor: '#1f9d6b',
+      descricao: 'Bugs andando pela tela e fugindo do cursor',
+      quando: { regra: 'programador', diasAntes: 0, diasDepois: 0 },
+      opcoes: { pegarBugs: false },
+
+      iniciar(mundo) {
+        const n = Math.round(8 * Math.max(mundo.escala, 0.6));
+        for (let k = 0; k < n; k++) mundo.objetos.push(programadorBug(aleatorio(20, mundo.largura - 20), aleatorio(20, mundo.altura - 20)));
+      },
+
+      quadro(mundo) {
+        const vivos = mundo.objetos.filter(o => o.bug && !o.pego).length;
+        if (vivos < Math.round(8 * Math.max(mundo.escala, 0.6)) && Math.random() < 0.01) {
+          const borda = Math.random() < 0.5;
+          mundo.objetos.push(programadorBug(borda ? 5 : mundo.largura - 5, aleatorio(20, mundo.altura - 20)));
+        }
+      },
+
+      aoClicar(x, y, mundo) {
+        if (!mundo.opcoes.pegarBugs) return;
+        const alvo = mundo.objetos.find(o => o.bug && !o.pego && Math.hypot(o.x - x, o.y - y) < 30 * mundo.escala);
+        if (alvo) alvo.pego = 1;
+      },
+    });
+
+    function programadorBug(x, y) {
+      return {
+        bug: true, x, y, ang: aleatorio(0, Math.PI * 2), vel: aleatorio(0.6, 1.1), passoPerna: aleatorio(0, 6), pego: 0, frente: true,
+        passo(m) {
+          if (this.pego) { this.pego += 0.02; this.y -= 0.6; return this.pego < 2; }
+          const [mx, my] = alvoAtual(m);
+          const dx = this.x - mx, dy = this.y - my, d = Math.hypot(dx, dy);
+          let v = this.vel;
+          if (d < 110 * Math.max(m.escala, 0.6) && !m.mouse.parado) {
+            const fuga = Math.atan2(dy, dx);
+            let da = fuga - this.ang;
+            while (da > Math.PI) da -= 2 * Math.PI;
+            while (da < -Math.PI) da += 2 * Math.PI;
+            this.ang += da * 0.3; v = 3.2;
+          } else this.ang += aleatorio(-0.15, 0.15);
+          this.x += Math.cos(this.ang) * v; this.y += Math.sin(this.ang) * v;
+          if (this.x < 8 || this.x > m.largura - 8) { this.ang = Math.PI - this.ang; this.x = limitar(this.x, 8, m.largura - 8); }
+          if (this.y < 8 || this.y > m.altura - 8) { this.ang = -this.ang; this.y = limitar(this.y, 8, m.altura - 8); }
+          this.passoPerna += v * 0.5;
+          return true;
+        },
+        desenhar(ctx, m) {
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          const e = Math.max(m.escala, 0.6);
+          if (this.pego) {
+            ctx.globalAlpha = Math.max(0, 2 - this.pego);
+            ctx.font = `700 ${Math.round(14 * e)}px system-ui, sans-serif`;
+            ctx.fillStyle = '#1f9d6b';
+            ctx.fillText('✓ fix', -14 * e, 0);
+            ctx.restore();
+            return;
+          }
+          ctx.rotate(this.ang); ctx.scale(e, e);
+          ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+          for (const [px, lado, fase] of [[-4, 1, 0], [0, 1, 2], [4, 1, 4], [-4, -1, 3], [0, -1, 5], [4, -1, 1]]) {
+            const s = Math.sin(this.passoPerna + fase) * 2.5;
+            ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px + s, lado * 9); ctx.stroke();
+          }
+          ctx.beginPath(); ctx.moveTo(9, -2); ctx.lineTo(14, -6); ctx.moveTo(9, 2); ctx.lineTo(14, 6); ctx.stroke();
+          elipse(ctx, 0, 0, 8, 6, 0, '#1f6e4a');
+          ctx.strokeStyle = '#0f3d28'; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(6, 0); ctx.stroke();
+          elipse(ctx, 8, 0, 3.5, 3.5, 0, '#2b2b2b');
+          ctx.fillStyle = '#ffe066';
+          ctx.beginPath(); ctx.arc(-3, -3, 1.3, 0, Math.PI * 2); ctx.arc(-3, 3, 1.3, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        },
+      };
+    }
+
+    /* ---------- Dia das Crianças: pipa com rabiola ---------- */
+
+    const CORES_PIPA = ['#e63946', '#ffb703', '#118ab2', '#2a9d8f'];
+
+    registrar({
+      id: 'criancas',
+      nome: 'Dia das Crianças',
+      cor: '#f2b705',
+      descricao: 'Uma pipa colorida com rabiola seguindo o mouse',
+      quando: { de: '06/10', ate: '12/10' },
+      opcoes: {},
+      corrente: [0, 30, 18, 18, 18, 18, 18, 18, 18, 18],
+
+      iniciar(mundo) {
+        // rabiola: linha fina passando pelos segmentos, atrás dos laços
+        mundo.objetos.push({
+          passo: () => true,
+          desenhar(ctx, m) {
+            const c = m.cadeia;
+            ctx.strokeStyle = '#6b6b6b'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(c[0].x, c[0].y);
+            for (let i = 1; i < c.length; i++) ctx.lineTo(c[i].x, c[i].y + Math.sin(m.t * 6 + i) * 2);
+            ctx.stroke();
+          },
+        });
+      },
+
+      desenharSegmento(ctx, i, mundo) {
+        if (i === 0) criancasPipa(ctx, mundo.t);
+        else criancasLaco(ctx, CORES_PIPA[i % CORES_PIPA.length], mundo.t + i);
+      },
+    });
+
+    function criancasPipa(ctx, t) {
+      // losango: ponta da frente em +x
+      const P = [[26, 0], [0, -17], [-16, 0], [0, 17]];
+      const meio = [0, 0];
+      for (let k = 0; k < 4; k++) {
+        const a = P[k], b = P[(k + 1) % 4];
+        ctx.fillStyle = CORES_PIPA[k];
+        ctx.beginPath(); ctx.moveTo(meio[0], meio[1]); ctx.lineTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.closePath(); ctx.fill();
+      }
+      ctx.strokeStyle = '#5a3a1c'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(-16, 0); ctx.moveTo(0, -17); ctx.lineTo(0, 17); ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1;
+      ctx.beginPath(); P.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.stroke();
+    }
+
+    function criancasLaco(ctx, cor, t) {
+      const abre = 1 + Math.sin(t * 8) * 0.15;
+      ctx.fillStyle = cor;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-5, -5 * abre); ctx.lineTo(-5, 5 * abre); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(5, -5 * abre); ctx.lineTo(5, 5 * abre); ctx.closePath(); ctx.fill();
     }
 
     /* ---------- Natal: trenó com renas e rastro de estrelas ---------- */

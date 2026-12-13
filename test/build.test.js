@@ -11,7 +11,7 @@ build.construir({ silencioso: true });
 const dist = id => fs.readFileSync(path.join(raiz, 'dist', id + '.js'), 'utf8');
 
 // Cresce a cada task de eventos.
-const ESPERADOS = ['natal', 'ano-novo', 'carnaval', '1-abril', 'pascoa', 'maes', 'junina'];
+const ESPERADOS = ['natal', 'ano-novo', 'carnaval', '1-abril', 'pascoa', 'maes', 'junina', 'pais', 'programador', 'criancas'];
 
 for (const id of ESPERADOS) {
   test(`${id}: compila como script`, () => { new vm.Script(dist(id)); });
@@ -78,4 +78,13 @@ test('cada evento usa a janela padrão do plano', () => {
     const ev = evs.find(e => e.id === id);
     if (ESPERADOS.includes(id)) assert.deepEqual(JSON.parse(JSON.stringify(ev && ev.quando)), q, id);
   }
+});
+
+test('programador: com pegarBugs ligado, clicar num bug não quebra', () => {
+  const j = criarJanelaFalsa({ busca: '?anima=programador' });
+  j.executar(dist('programador').replace('pegarBugs: false', 'pegarBugs: true'));
+  j.rodarQuadros(20);
+  for (let x = 0; x < 1200; x += 40) for (let y = 0; y < 800; y += 40) j.dispararJanela('pointerdown', { clientX: x, clientY: y });
+  j.rodarQuadros(300);
+  assert.deepEqual(j.erros, []);
 });
