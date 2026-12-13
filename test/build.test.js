@@ -11,7 +11,7 @@ build.construir({ silencioso: true });
 const dist = id => fs.readFileSync(path.join(raiz, 'dist', id + '.js'), 'utf8');
 
 // Cresce a cada task de eventos.
-const ESPERADOS = ['natal', 'ano-novo', 'carnaval', '1-abril'];
+const ESPERADOS = ['natal', 'ano-novo', 'carnaval', '1-abril', 'pascoa', 'maes', 'junina'];
 
 for (const id of ESPERADOS) {
   test(`${id}: compila como script`, () => { new vm.Script(dist(id)); });
@@ -51,7 +51,7 @@ test('todas.js escolhe o Natal em 10/12 e nada em 10/07', () => {
   assert.equal(dez.canvases().length, 1);
   const jul = criarJanelaFalsa({ agora: new Date(2026, 6, 10, 12) });
   jul.executar(dist('todas'));
-  assert.equal(jul.canvases().length, ESPERADOS.includes('junina') ? 1 : 0);
+  assert.equal(jul.canvases().length, 0);
 });
 
 test('literal() gera objeto JS legível', () => {

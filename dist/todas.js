@@ -6,6 +6,9 @@
     'ano-novo': { de: '31/12', ate: '02/01' },
     'carnaval': { regra: 'carnaval', diasAntes: 3, diasDepois: 1 },
     '1-abril': { de: '01/04', ate: '01/04' },
+    'pascoa': { regra: 'pascoa', diasAntes: 3, diasDepois: 0 },
+    'maes': { regra: 'maes', diasAntes: 6, diasDepois: 0 },
+    'junina': { de: '01/06', ate: '30/06' },
     'natal': { de: '01/12', ate: '25/12' },
   };
   const OPCOES = {
@@ -531,6 +534,231 @@
         ctx.fillStyle = '#7a52d1';
         ctx.fillText('hehe', 14, -4 - (1 - f.risada) * 14);
       }
+      ctx.restore();
+    }
+
+    /* ---------- Páscoa: coelho pulando e deixando ovinhos ---------- */
+
+    const CORES_OVOS = [['#f4a261', '#fff3c4'], ['#90be6d', '#ffffff'], ['#4cc9f0', '#ffe5ec'], ['#c77dff', '#fff3c4'], ['#f28482', '#ffffff']];
+
+    registrar({
+      id: 'pascoa',
+      nome: 'Páscoa',
+      cor: '#d98a2b',
+      descricao: 'Coelho pulando atrás do mouse e deixando ovinhos pelo caminho',
+      quando: { regra: 'pascoa', diasAntes: 3, diasDepois: 0 },
+      opcoes: {},
+      corrente: [0],
+
+      iniciar(mundo) { mundo.proximoOvo = 1; },
+
+      quadro(mundo) {
+        const c = mundo.cadeia[0], andando = Math.hypot(c.x - c.px, c.y - c.py) > 0.8;
+        if (andando && mundo.t >= mundo.proximoOvo) {
+          mundo.proximoOvo = mundo.t + aleatorio(0.45, 0.8);
+          const [x, y] = paraMundo(c, -22, 16, mundo.escala);
+          mundo.objetos.push(pascoaOvo(x, y, mundo.escala));
+        }
+      },
+
+      desenharSegmento(ctx, i, mundo) {
+        const c = mundo.cadeia[0], andando = Math.hypot(c.x - c.px, c.y - c.py) > 0.8;
+        const pulo = andando ? Math.abs(Math.sin(mundo.t * 7)) : 0;
+        ctx.translate(0, -pulo * 14);
+        pascoaCoelho(ctx, pulo, mundo.t);
+      },
+    });
+
+    function pascoaOvo(x, y, escala) {
+      const [cor, faixa] = CORES_OVOS[Math.floor(Math.random() * CORES_OVOS.length)];
+      const rot = aleatorio(-0.4, 0.4);
+      return {
+        vida: 1, idade: 0,
+        passo() { this.idade++; if (this.idade > 200) this.vida -= 0.02; return this.vida > 0; },
+        desenhar(ctx) {
+          ctx.save();
+          ctx.translate(x, y); ctx.rotate(rot); ctx.scale(escala, escala);
+          ctx.globalAlpha = Math.max(this.vida, 0) * Math.min(1, this.idade / 8);
+          elipse(ctx, 0, 0, 7, 9, 0, cor);
+          ctx.strokeStyle = faixa; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-6.5, -1); ctx.quadraticCurveTo(0, 3, 6.5, -1); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-6, 3.5); ctx.quadraticCurveTo(0, 7, 6, 3.5); ctx.stroke();
+          ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.ellipse(0, 0, 7, 9, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        },
+      };
+    }
+
+    function pascoaCoelho(ctx, pulo, t) {
+      const pelo = '#f3efe7', borda = '#b9b0a2', rosa = '#f4a7b9';
+      ctx.lineWidth = 1.5; ctx.strokeStyle = borda;
+      // pés (esticam no ar)
+      elipse(ctx, -12 - pulo * 6, 14, 9, 4, 0.2 * pulo, pelo); ctx.stroke();
+      elipse(ctx, 10 + pulo * 4, 14, 5, 3.5, 0, pelo); ctx.stroke();
+      // rabinho
+      elipse(ctx, -24, -2, 6, 6, 0, '#ffffff'); ctx.stroke();
+      // corpo
+      elipse(ctx, -6, 2, 19, 14, -0.15, pelo); ctx.stroke();
+      // orelhas
+      for (const [x, ang] of [[12, -0.35], [18, -0.05]]) {
+        ctx.save(); ctx.translate(x, -14); ctx.rotate(ang + Math.sin(t * 5 + x) * 0.06);
+        elipse(ctx, 0, -14, 5, 15, 0, pelo); ctx.stroke();
+        elipse(ctx, 0, -13, 2.5, 11, 0, rosa);
+        ctx.restore();
+      }
+      // cabeça
+      elipse(ctx, 16, -8, 11, 10, 0, pelo); ctx.stroke();
+      ctx.fillStyle = '#2b2b2b'; ctx.beginPath(); ctx.arc(20, -10, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rosa; ctx.beginPath(); ctx.arc(26.5, -6, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = borda; ctx.lineWidth = 0.8; ctx.beginPath();
+      ctx.moveTo(25, -5); ctx.lineTo(33, -7); ctx.moveTo(25, -4); ctx.lineTo(33, -3); ctx.stroke();
+    }
+
+    /* ---------- Dia das Mães: flor com pétalas e corações no rastro ---------- */
+
+    registrar({
+      id: 'maes',
+      nome: 'Dia das Mães',
+      cor: '#e5566f',
+      descricao: 'Uma flor que segue o mouse soltando pétalas e corações',
+      quando: { regra: 'maes', diasAntes: 6, diasDepois: 0 },
+      opcoes: {},
+      corrente: [0],
+
+      quadro(mundo) {
+        const c = mundo.cadeia[0];
+        const [x, y] = paraMundo(c, -26, 0, mundo.escala);
+        if (Math.random() < 0.12) mundo.objetos.push(maesCoracaoVoando(x, y, mundo.escala));
+        if (Math.random() < 0.25) mundo.objetos.push(maesPetala(x, y, mundo.escala));
+      },
+
+      desenharSegmento(ctx, i, mundo) { maesFlor(ctx, mundo.t); },
+    });
+
+    function maesCoracao(ctx, s) {
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(-s, -s * 0.3, -s * 0.5, -s, 0, -s * 0.45);
+      ctx.bezierCurveTo(s * 0.5, -s, s, -s * 0.3, 0, s * 0.35);
+      ctx.fill();
+    }
+
+    function maesCoracaoVoando(x, y, escala) {
+      const cor = Math.random() < 0.5 ? '#e5566f' : '#f28aa0', tam = aleatorio(7, 12) * escala, fase = aleatorio(0, 6);
+      return {
+        x, y, vida: 1, frente: true,
+        passo() { this.y -= 0.7; this.x += Math.sin(this.vida * 8 + fase) * 0.6; this.vida -= 0.008; return this.vida > 0; },
+        desenhar(ctx) {
+          ctx.save(); ctx.translate(this.x, this.y);
+          ctx.globalAlpha = Math.max(Math.min(this.vida * 1.5, 1), 0); ctx.fillStyle = cor;
+          maesCoracao(ctx, tam);
+          ctx.restore();
+        },
+      };
+    }
+
+    function maesPetala(x, y, escala) {
+      return {
+        x, y, vx: aleatorio(-0.8, 0.8), vy: aleatorio(0.2, 0.8), r: aleatorio(0, 6), vida: 1,
+        passo() { this.x += this.vx + Math.sin(this.r) * 0.4; this.y += this.vy; this.r += 0.05; this.vida -= 0.01; return this.vida > 0; },
+        desenhar(ctx) {
+          ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.r);
+          ctx.globalAlpha = Math.max(this.vida, 0);
+          elipse(ctx, 0, 0, 5 * escala, 2.6 * escala, 0, '#f7a1b5');
+          ctx.restore();
+        },
+      };
+    }
+
+    function maesFlor(ctx, t) {
+      // caule e folha atrás da flor
+      ctx.strokeStyle = '#4f9d4a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-6, 4); ctx.quadraticCurveTo(-20, 10, -34, 6); ctx.stroke();
+      elipse(ctx, -22, 12, 7, 3.2, 0.5, '#6abf62');
+      // pétalas
+      ctx.save(); ctx.rotate(t * 0.8);
+      for (let k = 0; k < 6; k++) {
+        ctx.rotate(Math.PI / 3);
+        elipse(ctx, 0, -11, 6.5, 10, 0, k % 2 ? '#e5566f' : '#f07a92');
+      }
+      ctx.restore();
+      elipse(ctx, 0, 0, 7, 7, 0, '#ffc94a');
+      ctx.fillStyle = '#e39b14';
+      for (let k = 0; k < 6; k++) { const a = k * 1.05; ctx.beginPath(); ctx.arc(Math.cos(a) * 3.5, Math.sin(a) * 3.5, 1, 0, Math.PI * 2); ctx.fill(); }
+    }
+
+    /* ---------- Festa Junina: balão junino que segue o mouse ---------- */
+
+    registrar({
+      id: 'junina',
+      nome: 'Festa Junina',
+      cor: '#e8772e',
+      descricao: 'Balão junino que segue o mouse devagar, soltando faíscas',
+      quando: { de: '01/06', ate: '30/06' },
+      opcoes: {},
+
+      iniciar(mundo) {
+        mundo.balao = { x: mundo.largura / 2, y: mundo.altura * 0.4 };
+        mundo.objetos.push({ frente: true, passo: () => true, desenhar: (ctx, m) => juninaBalao(ctx, m) });
+      },
+
+      quadro(mundo) {
+        const b = mundo.balao, [tx, ty] = alvoAtual(mundo);
+        // o balão fica um pouco acima do cursor e anda devagar
+        b.x += (tx - b.x) * 0.035;
+        b.y += (ty - 40 * mundo.escala - b.y) * 0.035;
+        if (Math.random() < 0.35) mundo.objetos.push(juninaFaisca(b.x + aleatorio(-3, 3), b.y + 34 * mundo.escala));
+      },
+    });
+
+    function juninaFaisca(x, y) {
+      return {
+        x, y, vx: aleatorio(-0.5, 0.5), vy: aleatorio(0.5, 1.5), vida: 1,
+        cor: Math.random() < 0.5 ? '#ff9f1c' : '#e85d04',
+        passo() { this.x += this.vx; this.y += this.vy; this.vy += 0.03; this.vida -= 0.02; return this.vida > 0; },
+        desenhar(ctx) {
+          ctx.globalAlpha = Math.max(this.vida, 0); ctx.fillStyle = this.cor;
+          ctx.fillRect(this.x - 1.2, this.y - 1.2, 2.4, 2.4);
+          ctx.globalAlpha = 1;
+        },
+      };
+    }
+
+    function juninaBalao(ctx, mundo) {
+      const b = mundo.balao, e = mundo.escala, t = mundo.t;
+      const cores = ['#e63946', '#ffb703', '#2a9d8f', '#f77f00', '#118ab2', '#e63946'];
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(Math.sin(t * 1.3) * 0.08);
+      ctx.scale(e, e);
+      // gomos: o balão é uma figura simétrica larga em cima e afunilada embaixo
+      const L = 26, A = 30;
+      const contorno = () => {
+        ctx.beginPath();
+        ctx.moveTo(0, -A);
+        ctx.bezierCurveTo(L * 1.1, -A, L, 0, L * 0.6, A * 0.6);
+        ctx.lineTo(L * 0.25, A * 0.95);
+        ctx.lineTo(-L * 0.25, A * 0.95);
+        ctx.lineTo(-L * 0.6, A * 0.6);
+        ctx.bezierCurveTo(-L, 0, -L * 1.1, -A, 0, -A);
+        ctx.closePath();
+      };
+      ctx.save();
+      contorno(); ctx.clip();
+      const n = cores.length, larg = (L * 2.4) / n;
+      for (let k = 0; k < n; k++) { ctx.fillStyle = cores[k]; ctx.fillRect(-L * 1.2 + k * larg, -A - 2, larg + 0.5, A * 2.2); }
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      ctx.fillRect(-L * 1.2, -4, L * 2.4, 5);
+      ctx.restore();
+      contorno(); ctx.strokeStyle = '#7a2e0e'; ctx.lineWidth = 1.5; ctx.stroke();
+      // boca e chama
+      ctx.fillStyle = '#7a2e0e'; ctx.fillRect(-L * 0.28, A * 0.95, L * 0.56, 3);
+      const ch = 7 + Math.sin(t * 18) * 2;
+      ctx.fillStyle = '#ffb703';
+      ctx.beginPath(); ctx.moveTo(-4, A + 3); ctx.quadraticCurveTo(0, A + 3 + ch * 2, 4, A + 3); ctx.fill();
+      ctx.fillStyle = '#e85d04';
+      ctx.beginPath(); ctx.moveTo(-2, A + 3); ctx.quadraticCurveTo(0, A + 3 + ch, 2, A + 3); ctx.fill();
       ctx.restore();
     }
 
