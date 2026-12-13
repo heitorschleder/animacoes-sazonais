@@ -92,3 +92,16 @@ test('programador: com pegarBugs ligado, clicar num bug não quebra', () => {
 test('build gera os 12 eventos do calendário, na ordem', () => {
   assert.deepEqual(build.lerEventos().map(e => e.id), build.ORDEM);
 });
+
+test('bloco fora da data colado antes não bloqueia o bloco da data', () => {
+  const agora = new Date(2026, 11, 13);
+  const a = criarJanelaFalsa({ agora });
+  a.executar(dist('pascoa')); a.executar(dist('natal'));
+  assert.equal(a.canvases().length, 1, 'pascoa + natal');
+  const b = criarJanelaFalsa({ agora });
+  b.executar(dist('pascoa')); b.executar(dist('todas'));
+  assert.equal(b.canvases().length, 1, 'pascoa + todas');
+  const c2 = criarJanelaFalsa({ agora });
+  c2.executar(dist('natal')); c2.executar(dist('todas'));
+  assert.equal(c2.canvases().length, 1, 'natal + todas');
+});

@@ -87,3 +87,11 @@ test('storage que lança exceção: dispensa vale na sessão', () => {
   assert.doesNotThrow(() => c.dispensar('natal', jNatal26, ruim, ses));
   assert.equal(c.estaDispensado('natal', jNatal26, ruim, ses), true);
 });
+
+test('detector: Esc vindo de um input dentro de shadow DOM é ignorado', () => {
+  const det = c.criarDetectorEsc();
+  const host = { tagName: 'MEU-COMPONENTE' }, input = { tagName: 'INPUT' };
+  const ev = t => ({ key: 'Escape', timeStamp: t, target: host, composedPath: () => [input, host] });
+  det(ev(0));
+  assert.equal(det(ev(100)), false);
+});

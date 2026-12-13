@@ -137,7 +137,7 @@
       let ultimo = -Infinity;
       return function (ev) {
         if (ev.key !== 'Escape') return false;
-        const alvo = ev.target || {};
+        const alvo = (ev.composedPath && ev.composedPath()[0]) || ev.target || {};
         if (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName || '')) return false;
         const duplo = ev.timeStamp - ultimo < 600;
         ultimo = duplo ? -Infinity : ev.timeStamp;
@@ -187,7 +187,8 @@
         ctx, largura: 0, altura: 0, escala: 1, t: 0, opcoes: opcoes || {},
         mouse: { x: 0, y: 0, vx: 0, vy: 0, parado: true }, cadeia: [], objetos: [],
       };
-      let vivo = true, raf = 0, ultimoTs = null, ultimoMov = -1e9;
+      let vivo = true, raf = 0, ultimoTs = null, ultimoMov = -1e9, acumulado = 0;
+      const PASSO = 1 / 60; // a simulação anda sempre em passos de 60 Hz, em qualquer tela
 
       function medir() {
         const r = alvo ? alvo.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
@@ -261,18 +262,25 @@
         try {
           raf = window.requestAnimationFrame(quadro);
           if (document.hidden) { ultimoTs = null; return; }
-          const dt = ultimoTs === null ? 1 / 60 : Math.min((ts - ultimoTs) / 1000, 0.05);
+          const dt = ultimoTs === null ? PASSO : Math.min((ts - ultimoTs) / 1000, 0.05);
           ultimoTs = ts;
-          mundo.t += dt;
-          mundo.mouse.parado = mundo.t - ultimoMov > 5;
+          acumulado += dt;
+          let passos = 0;
+          while (acumulado >= PASSO - 1e-6 && passos < 4) {
+            acumulado -= PASSO; passos++;
+            mundo.t += PASSO;
+            mundo.mouse.parado = mundo.t - ultimoMov > 5;
+            passoCadeia();
+            if (evento.quadro) evento.quadro(mundo);
+            // passo() pode criar objetos novos (explosões, confete): eles entram no fim da lista.
+            const atuais = mundo.objetos;
+            mundo.objetos = [];
+            const vivos = atuais.filter(o => o.passo(mundo));
+            mundo.objetos = vivos.concat(mundo.objetos);
+            mundo.mouse.vx *= 0.9; mundo.mouse.vy *= 0.9;
+          }
+          if (passos === 4) acumulado = 0;
           ctx.clearRect(0, 0, mundo.largura, mundo.altura);
-          passoCadeia();
-          if (evento.quadro) evento.quadro(mundo);
-          // passo() pode criar objetos novos (explosões, confete): eles entram no fim da lista.
-          const atuais = mundo.objetos;
-          mundo.objetos = [];
-          const vivos = atuais.filter(o => o.passo(mundo));
-          mundo.objetos = vivos.concat(mundo.objetos);
           desenharObjetos(false);
           if (evento.desenharSegmento) {
             for (let i = mundo.cadeia.length - 1; i >= 0; i--) {
@@ -287,7 +295,6 @@
             }
           }
           desenharObjetos(true);
-          mundo.mouse.vx *= 0.9; mundo.mouse.vy *= 0.9;
         } catch (erro) { parar(); reportar(erro); }
       }
 
@@ -308,9 +315,9 @@
 
     function rodarBloco(itens) {
       if (window.__animaSazonal) return;
-      window.__animaSazonal = true;
       function iniciar() {
         try {
+          if (window.__animaSazonal) return;
           if (!ambientePermite(window)) return;
           const sessao = new Set();
           let armazenamento = null;
@@ -321,15 +328,18 @@
           if (!escolha) return;
           const evento = EVENTOS[escolha.item.id];
           if (!evento) return;
+          // Só quem vai animar marca a página: um bloco fora da data não bloqueia os outros.
+          window.__animaSazonal = true;
           const inst = animar(evento, Object.assign({}, evento.opcoes, escolha.item.opcoes));
           const detector = criarDetectorEsc();
           const aoTeclar = e => {
             if (!detector(e)) return;
             dispensar(escolha.item.id, escolha.janela, armazenamento, sessao);
             inst.parar();
-            window.removeEventListener('keydown', aoTeclar);
+            window.removeEventListener('keydown', aoTeclar, { capture: true });
           };
-          window.addEventListener('keydown', aoTeclar);
+          // captura: funciona mesmo se o sistema parar a propagação do Esc
+          window.addEventListener('keydown', aoTeclar, { capture: true });
         } catch (erro) { reportar(erro); }
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar, { once: true });

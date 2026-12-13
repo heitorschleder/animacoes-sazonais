@@ -13,8 +13,10 @@ const nada = new Proxy(function () {}, {
 
 function ouvintes() {
   const mapa = new Map();
+  const opcoes = new Map();
   return {
-    addEventListener(tipo, fn) { if (!mapa.has(tipo)) mapa.set(tipo, new Set()); mapa.get(tipo).add(fn); },
+    addEventListener(tipo, fn, op) { if (!mapa.has(tipo)) mapa.set(tipo, new Set()); mapa.get(tipo).add(fn); opcoes.set(tipo, op); },
+    _opcoes(tipo) { return opcoes.get(tipo); },
     removeEventListener(tipo, fn) { mapa.get(tipo)?.delete(fn); },
     _disparar(tipo, ev) { for (const fn of [...(mapa.get(tipo) || [])]) fn(ev); },
     _quantos(tipo) { return mapa.get(tipo)?.size || 0; },
@@ -75,15 +77,16 @@ function criarJanelaFalsa({ busca = '', readyState = 'complete', storage, pointe
       const src = arquivos.map(a => fs.readFileSync(path.join(raiz, a), 'utf8')).join('\n;\n');
       vm.runInContext(`(() => {\n${src}\n;${extra}\n})();`, ctx);
     },
-    rodarQuadros(n = 1) {
+    rodarQuadros(n = 1, passoMs = 16) {
       for (let i = 0; i < n; i++) {
-        relogio += 16;
+        relogio += passoMs;
         const cbs = [...pendentes.values()]; pendentes.clear();
         for (const cb of cbs) cb(relogio);
       }
     },
     rafPendentes: () => pendentes.size,
     dispararJanela: (tipo, ev) => winOuv._disparar(tipo, ev),
+    opcoesJanela: tipo => winOuv._opcoes(tipo),
     dispararDocumento: (tipo, ev) => docOuv._disparar(tipo, ev),
     chavesNovas: () => Object.keys(g).filter(k => !chavesAntes.has(k)),
     canvases: () => anexados.filter(a => a.el.tagName === 'CANVAS'),

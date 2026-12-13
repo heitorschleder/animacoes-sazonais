@@ -93,3 +93,22 @@ test('objetos criados dentro de passo() sobrevivem', () => {
   assert.equal(m.objetos.filter(o => o.filho).length, 1);
   delete j.g.__m;
 });
+
+test('Esc é ouvido na fase de captura (host que para a propagação)', () => {
+  const j = montar();
+  const op = j.opcoesJanela('keydown');
+  assert.ok(op && op.capture === true, JSON.stringify(op));
+});
+
+test('velocidade independe da taxa de quadros (60 Hz x 120 Hz)', () => {
+  const ev = `registrar({ id: 'teste', quando: 'sempre', opcoes: {}, corrente: [0, 30],
+    desenharSegmento() {}, iniciar(m) { globalThis.__m = m; } });`;
+  const posicao = (n, ms) => {
+    const j = montar({}, ev);
+    j.dispararJanela('pointermove', { clientX: 1100, clientY: 300 });
+    j.rodarQuadros(n, ms);
+    return j.g.__m.cadeia[0].x;
+  };
+  const a = posicao(30, 1000 / 60), b = posicao(60, 1000 / 120);
+  assert.ok(Math.abs(a - b) < 2, `60 Hz: ${a.toFixed(1)} · 120 Hz: ${b.toFixed(1)}`);
+});
